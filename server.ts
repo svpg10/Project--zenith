@@ -458,24 +458,19 @@ app.get("/api/intel", async (req, res) => {
     });
 
     if (!response.ok) {
-      return res.json({
-        content: ` no jokes for the day `,
-        generationType: 'static_fallback'
-      });
+      return res.status(502).json({ error: 'No summary available' });
     }
 
     const data: any = await response.json();
-    const summary = data.extract || ` no jokes for the day `;
+    const summary = data.extract;
+    if (!summary) return res.status(502).json({ error: 'No summary available' });
 
     return res.json({
       content: summary,
       generationType: 'zenith'
     });
   } catch (error: any) {
-    return res.json({
-      content: ` no jokes for the day `,
-      generationType: 'static_fallback'
-    });
+    return res.status(502).json({ error: 'No summary available' });
   }
 });
 
