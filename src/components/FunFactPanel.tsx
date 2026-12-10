@@ -55,6 +55,18 @@ export default function FunFactPanel({ object, savedLogs, onGenerateLog }: FunFa
 
   // Find existing logs for this object
   const objectLogs = object ? savedLogs.filter(log => log.objectName === object.name) : [];
+  const [showAll, setShowAll] = useState(false);
+  useEffect(() => setShowAll(false), [object?.id]);
+  const latest = objectLogs[0];
+  // split into sentences: the first is the hook, the rest become short facts
+  const sentences = latest ? latest.content.replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+(?=[A-Z0-9])/) : [];
+  const lead = sentences[0] ?? '';
+  const facts = sentences.slice(1);
+  const sourceBadge = (log: ObsLog) => log.generationType === 'intel'
+    ? <span className="text-mint text-xs font-semibold">Probe intel</span>
+    : log.generationType === 'zenith'
+      ? <span className="text-yolk text-xs font-semibold">From Wikipedia</span>
+      : <span className="text-haze text-xs font-semibold">Preset data</span>;
 
   const handleRequestTelemetry = async () => {
     if (!object) return;
@@ -88,90 +100,81 @@ export default function FunFactPanel({ object, savedLogs, onGenerateLog }: FunFa
 
   if (!object) {
     return (
-      <div className="bg-slate-950/60 border border-slate-900 rounded-xl p-5 shadow-2xl font-mono text-center text-slate-500 backdrop-blur-md h-[180px] flex flex-col items-center justify-center" id="empty-fun-fact-panel">
-        <Sparkles className="w-8 h-8 text-slate-700 animate-pulse mb-2" />
-        <p className="text-xs font-bold uppercase tracking-widest text-slate-400">Telemetry Decoder Idle</p>
-        <p className="text-[11px] text-slate-500 mt-1 max-w-[280px] leading-relaxed">Select a target to initialize spectroscopic analysis and decodable telemetry stream logs.</p>
+      <div className="bg-slate-950/60 border border-slate-900 rounded-xl p-5 shadow-2xl tabular-nums text-center text-slate-500 flex flex-col items-center justify-center" id="empty-fun-fact-panel">
+        <Sparkles className="w-8 h-8 text-slate-700 mb-2" />
+        <p className="text-sm font-semibold text-chalk">Nothing picked yet</p>
+        <p className="text-xs text-slate-500 mt-1 max-w-[280px] leading-relaxed">Pick a planet, satellite or star group to read about it here.</p>
       </div>
     );
   }
 
   return (
-    <div className="bg-slate-950/60 border border-slate-900 rounded-xl p-5 shadow-2xl font-mono backdrop-blur-md" id="fun-fact-panel">
-      <div className="flex items-center justify-between mb-3 border-b border-slate-900/60 pb-2">
-        <div className="flex items-center gap-1.5 text-slate-300 text-sm font-bold uppercase tracking-wider">
-          <Sparkles className="w-4 h-4 text-indigo-400 animate-pulse" />
-          <span>SPECTRAL INTEL & FUN FACT</span>
+    <div className="bg-slate-950/60 border border-slate-900 rounded-xl p-5 shadow-2xl tabular-nums " id="fun-fact-panel">
+      <div className="flex items-center justify-between mb-2.5 border-b border-slate-900/60 pb-2">
+        <div className="flex items-center gap-1.5 text-slate-300 text-sm font-semibold ">
+          <Sparkles className="w-4 h-4 text-indigo-400 " />
+          <span>About this object</span>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={handleRequestTelemetry}
             disabled={loading}
-            className="text-xs font-mono font-bold uppercase tracking-wider text-indigo-400 hover:text-indigo-300 transition-all flex items-center gap-1 cursor-pointer bg-slate-900/40 px-2 py-0.5 rounded border border-indigo-500/20 disabled:opacity-50"
-            title="Query Zenith for a new custom fun fact / observation log"
+            className="text-xs tabular-nums font-semibold text-indigo-400 hover:text-indigo-300 transition-colors flex items-center gap-1 cursor-pointer bg-slate-900/40 px-2 py-0.5 rounded border border-indigo-500/20 disabled:opacity-50"
+            title="Look it up again"
           >
             <RefreshCw className={`w-2.5 h-2.5 ${loading ? 'animate-spin' : ''}`} />
-            <span>RE-PROBE</span>
+            <span>Refresh</span>
           </button>
-          <span className="text-xs text-slate-500 font-bold uppercase">{objectLogs.length} FILED</span>
+          <span className="text-xs text-slate-500 font-semibold ">{objectLogs.length} saved</span>
         </div>
       </div>
 
       {loading && objectLogs.length === 0 ? (
-        <div className="bg-slate-950/80 border border-indigo-500/20 p-4 rounded-xl flex flex-col items-center justify-center text-center gap-2 h-[120px]">
-          <Loader2 className="w-6 h-6 animate-spin text-indigo-400" />
-          <span className="text-xs text-slate-400 tracking-widest uppercase animate-pulse">
-            ZENITH SPECTRAL TUNING...
-          </span>
+        <div className="flex items-center gap-2 py-6 text-sm text-haze">
+          <Loader2 className="w-4 h-4 animate-spin text-yolk" />
+          Looking up {object.name}…
         </div>
-      ) : objectLogs.length > 0 ? (
-        <div className="max-h-[160px] overflow-y-auto space-y-3 pr-1 custom-scrollbar">
-          {objectLogs.map((log) => (
-            <div
-              key={log.id}
-              className={`p-3 rounded-lg text-xs leading-relaxed transition-all ${
-                log.generationType === 'intel'
-                  ? 'bg-slate-900/40 border border-emerald-500/30 shadow-[0_0_10px_rgba(16,185,129,0.05)]'
-                  : 'bg-slate-900/20 border border-slate-850'
-              }`}
-              id={`log-${log.id}`}
-            >
-              <div className="flex justify-between items-center mb-1 text-xs text-slate-500 font-mono border-b border-slate-900/40 pb-1">
-                <span>{log.timestamp}</span>
-                <span className="flex items-center gap-1">
-                  {log.generationType === 'intel' ? (
-                    <span className="text-emerald-400 text-xs px-1.5 py-0.5 bg-emerald-950/40 border border-emerald-900/30 rounded font-bold uppercase tracking-wider animate-pulse font-mono">PROBE INTEL</span>
-                  ) : log.generationType === 'zenith' ? (
-                    <span className="text-indigo-400 text-xs px-1.5 py-0.5 bg-indigo-950/40 border border-indigo-900/30 rounded font-bold uppercase">ZENITH DECODED</span>
-                  ) : (
-                    <span className="text-slate-500 text-xs px-1.5 py-0.5 bg-slate-900 border border-slate-800 rounded font-bold uppercase">PRESET DATA</span>
-                  )}
-                </span>
-              </div>
-              <div
-                className={`font-sans tracking-wide leading-relaxed select-text prose prose-invert ${
-                  log.generationType === 'intel' ? 'text-emerald-300 font-mono' : 'text-slate-300'
-                }`}
-                style={{ fontSize: '12.5px' }}
-              >
-                {log.generationType === 'intel' && (
-                  <div className="text-emerald-500 font-bold mb-1 text-xs animate-pulse font-mono">&gt;&gt;&gt; INCOMING DECODED STREAM:</div>
-                )}
-                {log.content.split('\n').map((para, i) => (
-                  <p key={i} className="mb-1">{para}</p>
+      ) : latest ? (
+        // Read like a field note: the hook first, then short facts, the rest one click away
+        <div className="flex flex-col gap-3" id={`log-${latest.id}`}>
+          <p className="font-display text-xl leading-snug text-chalk select-text">{lead}</p>
+          {facts.length > 0 && (
+            <ul className="flex flex-col gap-2 text-sm leading-relaxed text-chalk/85 select-text">
+              {(showAll ? facts : facts.slice(0, 2)).map((f, i) => (
+                <li key={i} className="flex gap-3">
+                  <span className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-yolk" aria-hidden="true" />
+                  <span>{f}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-haze">
+            <span className="flex items-center gap-2">{sourceBadge(latest)}<span>{latest.timestamp}</span></span>
+            {facts.length > 2 && (
+              <button onClick={() => setShowAll(!showAll)} className="font-semibold text-yolk hover:text-chalk cursor-pointer" aria-expanded={showAll}>
+                {showAll ? 'Show less' : `Read ${facts.length - 2} more`}
+              </button>
+            )}
+          </div>
+          {objectLogs.length > 1 && (
+            <details className="text-xs text-haze">
+              <summary className="cursor-pointer font-semibold hover:text-chalk">Earlier notes ({objectLogs.length - 1})</summary>
+              <div className="mt-2 flex flex-col gap-2 max-h-48 overflow-y-auto pr-1">
+                {objectLogs.slice(1).map((log) => (
+                  <p key={log.id} id={`log-${log.id}`} className="leading-relaxed text-chalk/75">
+                    <span className="text-haze">{log.timestamp}. </span>{log.content}
+                  </p>
                 ))}
               </div>
-            </div>
-          ))}
+            </details>
+          )}
         </div>
       ) : (
-        <div className="bg-slate-900/20 border border-slate-850/50 p-4 rounded-xl text-center text-slate-500 text-xs font-mono leading-relaxed h-[120px] flex items-center justify-center">
-          No logs compiled for {object.name}. Click RE-PROBE above.
-        </div>
+        <p className="py-4 text-sm text-haze">Nothing saved for {object.name} yet. Press Refresh to look it up.</p>
       )}
 
       {errorStatus && (
-        <p className="text-xs font-mono text-red-400/90 mt-2 bg-red-950/20 border border-red-900/30 p-2 rounded">
+        <p className="text-xs tabular-nums text-red-400/90 mt-2 bg-red-950/20 border border-red-900/30 p-2 rounded">
           ERROR: {errorStatus}
         </p>
       )}
