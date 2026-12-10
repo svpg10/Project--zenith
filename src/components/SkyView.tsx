@@ -167,15 +167,14 @@ export default function SkyView({
   }, [bortleScale]);
 
   const getSkyDomeColors = () => {
-    if (bortleScale <= 2) return ["#03050a", "#010205", "#000001"];
-    if (bortleScale <= 4) return ["#080c14", "#03040a", "#010103"];
-    if (bortleScale <= 6) return ["#0d1326", "#060914", "#020308"];
-    if (bortleScale <= 8) return ["#151b36", "#090c1f", "#03040c"];
-    return ["#1e2247", "#0c102b", "#040614"]; // Class 9: Urban light pollution haze
+    // Flat dome: the sky gets paler as light pollution rises
+    const c = bortleScale <= 2 ? "#050a14" : bortleScale <= 4 ? "#060b14" : bortleScale <= 6 ? "#0f1a2c" : bortleScale <= 8 ? "#18253b" : "#22324c";
+    return [c, c, c];
   };
   const [skyCenterColor, skyMidColor, skyEdgeColor] = getSkyDomeColors();
 
-  const [sweepAngle, setSweepAngle] = useState(0);
+  const sweepRef = useRef<SVGGElement | null>(null);
+  const sweepAngleRef = useRef(0);
   const [showDeepSpaceMap, setShowDeepSpaceMap] = useState<boolean>(true);
   const [showStars, setShowStars] = useState<boolean>(true);
   const [showConstellations, setShowConstellations] = useState<boolean>(true);
@@ -206,7 +205,7 @@ export default function SkyView({
         cy: r * Math.sin(theta),
         r: 0.4 + random(i + 78.9) * 0.9,
         opacity: 0.15 + random(i + 99.1) * 0.45,
-        color: ['#93c5fd', '#fde68a', '#c084fc', '#ffffff', '#a5f3fc'][Math.floor(random(i + 13.5) * 5)]
+        color: ['#93c5fd', '#fde68a', '#8fd3ff', '#ffffff', '#a5f3fc'][Math.floor(random(i + 13.5) * 5)]
       });
     }
     return stars;
@@ -221,7 +220,8 @@ export default function SkyView({
       const elapsed = now - lastTime;
       lastTime = now;
       
-      setSweepAngle((prev) => {
+      {
+        const prev = sweepAngleRef.current;
         const mult = typeof timeMultiplier === 'number' ? timeMultiplier : 10;
         let speedFactor = 1.0;
         if (mult === 0) speedFactor = 0.5;
@@ -242,8 +242,10 @@ export default function SkyView({
         }
         
         prevSweepAngleRef.current = nextAngle;
-        return nextAngle;
-      });
+        sweepAngleRef.current = nextAngle;
+        // perf: write the transform directly instead of re-rendering the whole sky 60x/s
+        sweepRef.current?.setAttribute('transform', `rotate(${nextAngle})`);
+      }
       
       animId = requestAnimationFrame(tick);
     };
@@ -518,190 +520,28 @@ export default function SkyView({
     constellationsList.find(c => c.id === selectedObjectId);
 
   return (
-    <div className="bg-slate-950/40 border border-slate-800/60 rounded-xl p-5 shadow-2xl h-full flex flex-col justify-between backdrop-blur-md" id="skyview-observatory-dome">
+    <div className="bg-slate-950/40 border border-slate-800/60 rounded-xl p-5 shadow-2xl h-full flex flex-col justify-between " id="skyview-observatory-dome">
       {/* Header */}
       <div className="flex items-center justify-between mb-4 border-b border-slate-900 pb-2">
         <div className="flex items-center gap-2">
-          <Crosshair className="w-5 h-5 text-emerald-400 animate-pulse" />
-          <h2 className="text-sm font-bold uppercase tracking-widest text-slate-300 font-mono">Scope Radar Planisphere</h2>
+          <Crosshair className="w-5 h-5 text-emerald-400 " />
+          <h2 className="text-sm font-semibold text-slate-300 tabular-nums">Sky chart</h2>
         </div>
-        <div className="bg-slate-900/80 border border-emerald-500/20 rounded-lg px-2.5 py-1 text-xs font-mono flex items-center gap-2 text-slate-400">
+        <div className="bg-slate-900/80 border border-emerald-500/20 rounded-lg px-2.5 py-1 text-xs tabular-nums flex items-center gap-2 text-slate-400">
           <span className="flex h-1.5 w-1.5 relative">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span className=" absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
             <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
           </span>
-          <span>RADAR FEED: <strong className="text-emerald-400 font-bold">{totalOverhead} ACTIVE</strong></span>
+          <span>Up now: <strong className="text-emerald-400 font-semibold">{totalOverhead}</strong></span>
         </div>
       </div>
 
-      {/* Bortle Scale Light Pollution Selector & Deep-Space Toggle */}
-      <div className="bg-slate-900/40 border border-slate-800/60 rounded-lg p-2.5 mb-3 flex flex-col gap-2.5" id="bortle-darkness-controls">
-        <div className="flex items-center justify-between">
-          <span className="text-xs uppercase font-mono tracking-wider text-slate-400 font-semibold flex items-center gap-1">
-            <Radio className="w-3.5 h-3.5 text-indigo-400 animate-pulse" />
-            Bortle Sky Darkness Scale
-          </span>
-          <span className="text-xs font-mono font-bold text-indigo-300 bg-indigo-950/60 border border-indigo-800/40 px-2 py-0.5 rounded uppercase">
-            Class {bortleScale}: {
-              bortleScale <= 2 ? "PRISTINE" :
-              bortleScale <= 4 ? "RURAL" :
-              bortleScale <= 6 ? "SUBURBAN" :
-              bortleScale <= 8 ? "URBAN" : "INNER-CITY"
-            }
-          </span>
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <div className="flex items-center gap-3">
-            <span className="text-xs font-mono text-emerald-400 font-bold">DARK (1)</span>
-            <input
-              type="range"
-              min="1"
-              max="9"
-              step="1"
-              value={bortleScale}
-              onChange={(e) => setBortleScale(parseInt(e.target.value))}
-              className="flex-1 accent-indigo-500 h-1 bg-slate-950 rounded-lg appearance-none cursor-pointer"
-              id="bortle-slider"
-            />
-            <span className="text-xs font-mono text-amber-500 font-bold">GLARE (9)</span>
-          </div>
-          <span className="text-xs font-mono text-slate-400 leading-normal block">
-            {bortleScale <= 2 ? "Excellent dark sky. Star clusters, nebulae, and faint satellites are fully detectable (Limiting Mag 4.5)." :
-             bortleScale <= 4 ? "Rural/semi-suburban. Good visibility, faint star formations visible in clear atmospheric patches (Limiting Mag 3.7)." :
-             bortleScale <= 6 ? "Standard Suburban. Medium light pollution. Faint deep space objects shielded by airglow (Limiting Mag 2.9)." :
-             bortleScale <= 8 ? "Bright Urban transition. Heavy light pollution. Only major stars and planetary bodies resolved (Limiting Mag 2.1)." :
-             "Extreme Inner-city sky. Severe luminous glare. Only the Moon and major solar planets cut through the haze (Limiting Mag 1.3)."}
-          </span>
-        </div>
-
-        <div className="h-[1px] bg-slate-800/30 my-0.5" />
-
-        <div className="flex items-center justify-between">
-          <span className="text-xs uppercase font-mono tracking-wider text-slate-400 font-semibold flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
-            Deep-Space Star Map Overlay
-          </span>
-          <button
-            type="button"
-            onClick={() => setShowDeepSpaceMap(!showDeepSpaceMap)}
-            className={`px-3 py-1 rounded text-xs font-mono font-bold transition-all cursor-pointer border ${
-              showDeepSpaceMap 
-                ? 'bg-indigo-600/20 text-indigo-300 border-indigo-500/50 shadow-[0_0_8px_rgba(99,102,241,0.25)]' 
-                : 'bg-slate-950/50 text-slate-500 border-slate-800 hover:text-slate-300'
-            }`}
-          >
-            {showDeepSpaceMap ? '[ ACTIVE ]' : '[ DISABLED ]'}
-          </button>
-        </div>
-
-        <div className="h-[1px] bg-slate-800/30 my-0.5" />
-
-        <div>
-          <span className="text-xs uppercase font-mono tracking-wider text-slate-400 font-semibold flex items-center gap-1.5 mb-2">
-            <Orbit className="w-3.5 h-3.5 text-indigo-400" />
-            Planisphere Display Layers
-          </span>
-          <div className="grid grid-cols-2 gap-1.5">
-            <button
-              type="button"
-              onClick={() => setShowStars(!showStars)}
-              className={`py-1 px-2 rounded text-xs font-mono font-bold transition-all cursor-pointer border flex items-center justify-between ${
-                showStars 
-                  ? 'bg-slate-800/80 text-emerald-400 border-emerald-500/20' 
-                  : 'bg-slate-950 text-slate-600 border-slate-900'
-              }`}
-            >
-              <span>⭐ STARS</span>
-              <span>{showStars ? 'ON' : 'OFF'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowConstellations(!showConstellations)}
-              className={`py-1 px-2 rounded text-xs font-mono font-bold transition-all cursor-pointer border flex items-center justify-between ${
-                showConstellations 
-                  ? 'bg-slate-800/80 text-cyan-400 border-cyan-500/20' 
-                  : 'bg-slate-950 text-slate-600 border-slate-900'
-              }`}
-            >
-              <span>🌌 CONSTELL</span>
-              <span>{showConstellations ? 'ON' : 'OFF'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowPlanets(!showPlanets)}
-              className={`py-1 px-2 rounded text-xs font-mono font-bold transition-all cursor-pointer border flex items-center justify-between ${
-                showPlanets 
-                  ? 'bg-slate-800/80 text-indigo-300 border-indigo-500/20' 
-                  : 'bg-slate-950 text-slate-600 border-slate-900'
-              }`}
-            >
-              <span>🪐 PLANETS</span>
-              <span>{showPlanets ? 'ON' : 'OFF'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowSatellites(!showSatellites)}
-              className={`py-1 px-2 rounded text-xs font-mono font-bold transition-all cursor-pointer border flex items-center justify-between ${
-                showSatellites 
-                  ? 'bg-slate-800/80 text-emerald-400 border-emerald-500/20 animate-pulse' 
-                  : 'bg-slate-950 text-slate-600 border-slate-900'
-              }`}
-            >
-              <span>📡 SATELLITES</span>
-              <span>{showSatellites ? 'ON' : 'OFF'}</span>
-            </button>
-          </div>
-        </div>
-
-        <div className="h-[1px] bg-slate-800/30 my-1.5" />
-
-        <div>
-          <span className="text-xs uppercase font-mono tracking-wider text-slate-400 font-semibold flex items-center gap-1.5 mb-2">
-            <Radio className="w-3.5 h-3.5 text-emerald-400" />
-            Environmental & Acoustic Overrides
-          </span>
-          <div className="grid grid-cols-2 gap-1.5">
-            <div
-              className={`py-1.5 px-2 rounded text-xs font-mono font-bold border flex items-center justify-between bg-indigo-950/20 border-indigo-500/20`}
-              title="Current Bortle Atmosphere calibration status"
-              id="city-glare-display-btn"
-            >
-              <span className="flex items-center gap-1 text-indigo-300">🌆 ATMOS FILTER</span>
-              <span className={cityLightsFilter ? "text-amber-400 animate-pulse font-bold" : "text-emerald-400 font-bold"}>
-                {cityLightsFilter ? 'GLARE ON' : 'GLARE OFF'}
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                setShowAudioPings(!showAudioPings);
-                if (audioCtx && audioCtx.state === 'suspended') {
-                  audioCtx.resume();
-                }
-              }}
-              className={`py-1.5 px-2 rounded text-xs font-mono font-bold transition-all cursor-pointer border flex items-center justify-between ${
-                showAudioPings 
-                  ? 'bg-emerald-950/30 text-emerald-400 border-emerald-500/30 shadow-[0_0_8px_rgba(16,185,129,0.15)] animate-pulse' 
-                  : 'bg-slate-950 text-slate-500 border-slate-900 hover:text-slate-300'
-              }`}
-              title="Acoustic sonification beeps when radar sweep crosses visible objects"
-              id="sonar-audio-toggle-btn"
-            >
-              <span className="flex items-center gap-1">
-                {showAudioPings ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
-                SONAR PING
-              </span>
-              <span>{showAudioPings ? 'LIVE' : 'MUTED'}</span>
-            </button>
-          </div>
-        </div>
-      </div>
 
       {/* City Glare Active Warning Overlay */}
       {cityLightsFilter && (
-        <div className="mx-2.5 bg-amber-950/35 border border-amber-500/25 rounded-lg p-2 text-xs font-mono text-amber-500 flex items-center gap-2 select-none pointer-events-none uppercase tracking-wide leading-tight">
+        <div className="mx-2.5 bg-amber-950/35 border border-amber-500/25 rounded-lg p-2 text-xs tabular-nums text-amber-500 flex items-center gap-2 select-none pointer-events-none leading-tight">
           <EyeOff className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-          <span>Bortle Class 8: High city lights active. Faint stars and satellites shielded from sensor feed.</span>
+          <span>City lights wash out the faint stars here, so only the bright ones are shown.</span>
         </div>
       )}
 
@@ -723,20 +563,20 @@ export default function SkyView({
             </radialGradient>
             
             <radialGradient id="nebula-cloud-1" cx="30%" cy="30%" r="50%">
-              <stop offset="0%" stopColor="#312e81" stopOpacity="0.25" />
-              <stop offset="50%" stopColor="#1e1b4b" stopOpacity="0.12" />
+              <stop offset="0%" stopColor="#173a6b" stopOpacity="0.25" />
+              <stop offset="50%" stopColor="#0e2240" stopOpacity="0.12" />
               <stop offset="100%" stopColor="#030712" stopOpacity="0" />
             </radialGradient>
             
             <radialGradient id="nebula-cloud-2" cx="70%" cy="60%" r="45%">
-              <stop offset="0%" stopColor="#581c87" stopOpacity="0.22" />
-              <stop offset="60%" stopColor="#3b0764" stopOpacity="0.08" />
+              <stop offset="0%" stopColor="#12406b" stopOpacity="0.22" />
+              <stop offset="60%" stopColor="#0b2a4a" stopOpacity="0.08" />
               <stop offset="100%" stopColor="#030712" stopOpacity="0" />
             </radialGradient>
 
             <linearGradient id="radar-sweep-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#10b981" stopOpacity="0.18" />
-              <stop offset="100%" stopColor="#10b981" stopOpacity="0.0" />
+              <stop offset="0%" stopColor="#ffc23d" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="#ffc23d" stopOpacity="0.0" />
             </linearGradient>
 
             <filter id="neon-green" x="-20%" y="-20%" width="140%" height="140%">
@@ -749,16 +589,15 @@ export default function SkyView({
           </defs>
 
           {/* Radar background base */}
-          <circle r={radius} fill="url(#sky-dome-grad)" stroke="#1e293b" strokeWidth="2" />
+          <circle r={radius} fill="url(#sky-dome-grad)" stroke="#f4eedf" strokeWidth="3" />
           
           {/* Deep space nebulae & faint stars overlays */}
           {showDeepSpaceMap && (
             <>
-              <g id="deep-space-nebulae" className="pointer-events-none transition-all duration-700">
-                <circle cx={-radius * 0.4} cy={-radius * 0.3} r={radius * 0.75} fill="url(#nebula-cloud-1)" />
-                <circle cx={radius * 0.3} cy={radius * 0.4} r={radius * 0.7} fill="url(#nebula-cloud-2)" />
+              <g id="deep-space-nebulae" className="pointer-events-none transition-colors duration-700">
+
               </g>
-              <g id="deep-space-faint-stars" className="pointer-events-none transition-all duration-700">
+              <g id="deep-space-faint-stars" className="pointer-events-none transition-colors duration-700">
                 {deepSpaceBgStars.map((s, idx) => (
                   <circle key={`bg-star-${idx}`} cx={s.cx} cy={s.cy} r={s.r} fill={s.color} opacity={s.opacity * 0.85} />
                 ))}
@@ -782,7 +621,7 @@ export default function SkyView({
           ))}
 
           {/* Compass labels around outer edge */}
-          <g className="font-mono text-[12px] font-bold fill-slate-500">
+          <g className="tabular-nums text-sm font-semibold fill-slate-500">
             {degreeLabels.map((lbl, idx) => (
               <text
                 key={`lbl-${idx}`}
@@ -806,7 +645,7 @@ export default function SkyView({
           <circle r={radius * 0.833} fill="none" stroke="#1e293b" strokeWidth="0.5" strokeDasharray="2 3" opacity="0.3" />
 
           {/* Elevation Labels along the vertical line */}
-          <g className="font-mono text-[10px] font-bold fill-slate-600 select-none">
+          <g className="tabular-nums text-xs font-semibold fill-slate-600 select-none">
             <text x="5" y={-radius * 0.833 + 3}>15°</text>
             <text x="5" y={-radius * 0.667 + 3} className="fill-emerald-600/80">30°</text>
             <text x="5" y={-radius * 0.5 + 3}>45°</text>
@@ -819,7 +658,7 @@ export default function SkyView({
           <line x1={-radius} y1="0" x2={radius} y2="0" stroke="#1e293b" strokeWidth="0.75" />
 
           {/* Cardinal Compass Directions */}
-          <g className="font-mono text-[13px] font-bold fill-emerald-500/80">
+          <g className="tabular-nums text-sm font-semibold fill-emerald-500/80">
             <text x="0" y={-radius - 8} textAnchor="middle">N</text>
             <text x={radius + 12} y="3.5" textAnchor="middle">E</text>
             <text x="0" y={radius + 16} textAnchor="middle">S</text>
@@ -828,18 +667,18 @@ export default function SkyView({
 
           {/* Active sweeping radar line overlay */}
           <g className="pointer-events-none" style={{ transformOrigin: '0px 0px' }}>
-            <g transform={`rotate(${sweepAngle})`} style={{ transformOrigin: '0px 0px' }}>
+            <g ref={sweepRef} style={{ transformOrigin: '0px 0px' }}>
               <path
                 d={`M 0 0 L 0 -${radius} A ${radius} ${radius} 0 0 1 ${sweepArcX} ${sweepArcY} Z`}
                 fill="url(#radar-sweep-grad)"
               />
-              <line x1="0" y1="0" x2="0" y2={-radius} stroke="#10b981" strokeWidth="1.2" opacity="0.6" filter="url(#neon-green)" />
+              <line x1="0" y1="0" x2="0" y2={-radius} stroke="#ffc23d" strokeWidth="1.5" opacity="0.8" />
             </g>
           </g>
 
           {/* Zenith pointer crosshair center */}
           <circle r="4" fill="none" stroke="#475569" strokeWidth="0.7" />
-          <circle r="1" fill="#10b981" />
+          <circle r="1.5" fill="#ffc23d" />
 
           {/* Layer 0.5: Satellite orbital path trajectory */}
           {showSatellites && orbitalPathPoints.length > 1 && (
@@ -938,7 +777,7 @@ export default function SkyView({
                       strokeWidth={isSelected ? '2.5' : isHovered ? '1.5' : '0.8'}
                       opacity={isSelected ? '0.9' : isHovered ? '0.7' : '0.35'}
                       strokeDasharray={isSelected ? undefined : "3 3"}
-                      className="transition-all duration-300 pointer-events-none"
+                      className="transition-colors duration-300 pointer-events-none"
                     />
                   ))}
                 </g>
@@ -960,7 +799,7 @@ export default function SkyView({
               return (
                 <g 
                   key={star.id} 
-                  className="transition-all duration-300"
+                  className="transition-colors duration-300"
                   onMouseEnter={() => setHoveredObjectId(star.id)}
                   onMouseLeave={() => setHoveredObjectId(null)}
                 >
@@ -974,7 +813,7 @@ export default function SkyView({
                       stroke="#22d3ee"
                       strokeWidth="0.5"
                       opacity="0.8"
-                      className="animate-pulse pointer-events-none"
+                      className=" pointer-events-none"
                     />
                   )}
                   {/* Subtle ping animation/glow pulse on hover */}
@@ -987,7 +826,7 @@ export default function SkyView({
                       stroke="#22d3ee"
                       strokeWidth="0.75"
                       opacity="0.8"
-                      className="animate-ping pointer-events-none"
+                      className=" pointer-events-none"
                     />
                   )}
                   {/* Core Star Sphere */}
@@ -997,7 +836,7 @@ export default function SkyView({
                     r={starRadius}
                     fill={isDimmed ? "#1e293b" : "#ffffff"}
                     opacity={isDimmed ? 0.15 : starOpacity}
-                    className="transition-all duration-300 cursor-help"
+                    className="transition-colors duration-300 cursor-help"
                   />
                   {/* Optional tiny key star label */}
                   {!isDimmed && star.magnitude <= 1.8 && radius > 115 && (
@@ -1006,7 +845,7 @@ export default function SkyView({
                       y={star.y + starRadius + 7}
                       fill="#94a3b8"
                       textAnchor="middle"
-                      className="font-mono text-[6px] tracking-tighter opacity-70 pointer-events-none"
+                      className="tabular-nums text-[6px] tracking-tighter opacity-70 pointer-events-none"
                     >
                       {star.name}
                     </text>
@@ -1033,12 +872,13 @@ export default function SkyView({
                   onClick={() => onSelectObject(planet)}
                   onMouseEnter={() => setHoveredObjectId(planet.id)}
                   onMouseLeave={() => setHoveredObjectId(null)}
-                  className={`cursor-pointer group transition-all duration-300 ${isDimmed ? 'opacity-30' : ''}`}
+                  className={`cursor-pointer group transition-colors duration-300 ${isDimmed ? 'opacity-30' : ''}`}
                   id={`skyview-planet-${planet.id}`}
                 >
                   {/* Neon pulsing ring for selected/hovered item */}
+                  {isSelected && <circle r="10" className="zpulse pointer-events-none" fill="none" stroke={planet.color} strokeWidth="1.5" />}
                   {(isSelected || isHovered) && (
-                    <g className="pointer-events-none" transform={`rotate(${sweepAngle * 0.3})`}>
+                    <g className="pointer-events-none">
                       <circle r="12" fill="none" stroke={planet.color} strokeWidth="1" strokeDasharray="3 3" />
                       <path d="M -7 -4 L -7 -7 L -4 -7" fill="none" stroke={planet.color} strokeWidth="0.85" />
                       <path d="M 7 -4 L 7 -7 L 4 -7" fill="none" stroke={planet.color} strokeWidth="0.85" />
@@ -1047,15 +887,15 @@ export default function SkyView({
                     </g>
                   )}
                   {/* Aura glowing background */}
-                  <circle r="9" fill={planet.color} opacity={isSelected ? 0.25 : 0.08} className="group-hover:scale-130 transition duration-150 pointer-events-none" />
+                  <circle r="9" fill={planet.color} opacity={isSelected ? 0.25 : 0.08} className=" transition duration-150 pointer-events-none" />
                   
                   {/* Additional ping wave outer ring on hover/selected */}
                   {(isSelected || isHovered) && (
-                    <circle r="15" fill="none" stroke={planet.color} strokeWidth="0.5" className="animate-ping pointer-events-none" opacity="0.45" />
+                    <circle r="15" fill="none" stroke={planet.color} strokeWidth="0.5" className=" pointer-events-none" opacity="0.45" />
                   )}
                   
                   {/* Inner signal core point */}
-                  <circle r={planet.size * 0.75} fill={planet.color} stroke="#020617" strokeWidth="1.2" className="pointer-events-none" />
+                  <circle r={planet.size * 0.75} fill={planet.color} stroke="#060b14" strokeWidth="1.2" className="pointer-events-none" />
 
                   {/* label tag text display */}
                   {radius > 115 && (
@@ -1063,7 +903,7 @@ export default function SkyView({
                       y="14"
                       fill={(isSelected || isHovered) ? "#ffffff" : "#94a3b8"}
                       textAnchor="middle"
-                      className="font-mono text-[8px] font-bold tracking-tight pointer-events-none transition-colors"
+                      className="tabular-nums text-xs font-semibold pointer-events-none transition-colors"
                     >
                       {planet.name}
                     </text>
@@ -1093,30 +933,30 @@ export default function SkyView({
                   onClick={() => onSelectObject(sat)}
                   onMouseEnter={() => setHoveredObjectId(sat.id)}
                   onMouseLeave={() => setHoveredObjectId(null)}
-                  className={`cursor-pointer group transition-all duration-300 ${isDimmed ? 'opacity-30' : ''}`}
+                  className={`cursor-pointer group transition-colors duration-300 ${isDimmed ? 'opacity-30' : ''}`}
                   id={`skyview-sat-${sat.id}`}
                 >
                   {/* Cross reticle target locked wrapper */}
                   {(isSelected || isHovered) ? (
                     <g className="pointer-events-none">
-                      <polygon points="0,-8 7,5 -7,5" fill="none" stroke={sat.color || "#10b981"} strokeWidth="1" className="animate-pulse" />
+                      <polygon points="0,-8 7,5 -7,5" fill="none" stroke={sat.color || "#10b981"} strokeWidth="1" className="" />
                       <path d="M -6 -3 L -6 -6 L -3 -6" fill="none" stroke={sat.color} strokeWidth="0.85" />
                       <path d="M 6 -3 L 6 -6 L 3 -6" fill="none" stroke={sat.color} strokeWidth="0.85" />
                       <path d="M -6 3 L -6 6 L -3 6" fill="none" stroke={sat.color} strokeWidth="0.85" />
                       <path d="M 6 3 L 6 6 L 3 6" fill="none" stroke={sat.color} strokeWidth="0.85" />
                       {/* CSS ping pulse ring on hover */}
-                      <circle r="12" fill="none" stroke={sat.color || "#10b981"} strokeWidth="0.5" className="animate-ping" opacity="0.5" />
+                      <circle r="12" fill="none" stroke={sat.color || "#10b981"} strokeWidth="0.5" className="" opacity="0.5" />
                     </g>
                   ) : (
                     <g className="pointer-events-none">
-                      <circle r="6" fill={sat.color || "#10b981"} opacity="0.08" className="group-hover:scale-130 transition" />
+                      <circle r="6" fill={sat.color || "#10b981"} opacity="0.08" className=" transition" />
                       {/* CSS pulse ring */}
-                      <circle r="7" fill="none" stroke={sat.color || "#10b981"} strokeWidth="0.5" className="animate-ping" opacity="0.4" />
+                      <circle r="7" fill="none" stroke={sat.color || "#10b981"} strokeWidth="0.5" className="" opacity="0.4" />
                     </g>
                   )}
 
                   {/* Satellite symbol node */}
-                  <rect x="-1.5" y="-1.5" width="3" height="3" fill={sat.color} className="pointer-events-none animate-pulse" />
+                  <rect x="-1.5" y="-1.5" width="3" height="3" fill={sat.color} className="pointer-events-none " />
                   <line x1="-3.5" y1="0" x2="3.5" y2="0" stroke={sat.color} strokeWidth="0.8" className="pointer-events-none" />
                   <line x1="0" y1="-3.5" x2="0" y2="3.5" stroke={sat.color} strokeWidth="0.8" className="pointer-events-none" />
 
@@ -1126,7 +966,7 @@ export default function SkyView({
                       y="-7"
                       fill={(isSelected || isHovered) ? "#ffffff" : "#64748b"}
                       textAnchor="middle"
-                      className="font-mono text-[7px] font-medium pointer-events-none transition-colors"
+                      className="tabular-nums text-[7px] font-medium pointer-events-none transition-colors"
                     >
                       {sat.name.split(" ")[0]}
                     </text>
@@ -1153,12 +993,13 @@ export default function SkyView({
                   onClick={() => onSelectObject(visibleIss)}
                   onMouseEnter={() => setHoveredObjectId("iss")}
                   onMouseLeave={() => setHoveredObjectId(null)}
-                  className={`cursor-pointer group transition-all duration-300 ${isDimmed ? 'opacity-30' : ''}`}
+                  className={`cursor-pointer group transition-colors duration-300 ${isDimmed ? 'opacity-30' : ''}`}
                   id="skyview-iss-tracker"
                 >
                   {/* Heavy telemetry tracking frame */}
+                  {isSelected && <circle r="10" className="zpulse pointer-events-none" fill="none" stroke="#ff6f59" strokeWidth="1.5" />}
                   {(isSelected || isHovered) ? (
-                    <g className="pointer-events-none" transform={`rotate(${-sweepAngle * 0.4})`}>
+                    <g className="pointer-events-none">
                       <rect x="-9" y="-9" width="18" height="18" fill="none" stroke="#ef4444" strokeWidth="1" />
                       <path d="M -10 -5 L -10 -10 L -5 -10" fill="none" stroke="#ef4444" strokeWidth="1" />
                       <path d="M 10 -5 L 10 -10 L 5 -10" fill="none" stroke="#ef4444" strokeWidth="1" />
@@ -1166,7 +1007,7 @@ export default function SkyView({
                       <path d="M 10 5 L 10 10 L 5 10" fill="none" stroke="#ef4444" strokeWidth="1" />
                     </g>
                   ) : (
-                    <circle r="12" fill="none" stroke="#ef4444" strokeWidth="0.5" strokeDasharray="3 3" opacity="0.6" className="group-hover:scale-125 transition pointer-events-none" />
+                    <circle r="12" fill="none" stroke="#ef4444" strokeWidth="0.5" strokeDasharray="3 3" opacity="0.6" className=" transition pointer-events-none" />
                   )}
                   
                   {/* ISS icon design */}
@@ -1179,7 +1020,7 @@ export default function SkyView({
                       y="13"
                       fill="#f87171"
                       textAnchor="middle"
-                      className="font-mono text-[8px] font-bold tracking-widest uppercase pointer-events-none"
+                      className="tabular-nums text-xs font-semibold pointer-events-none"
                     >
                       ISS
                     </text>
@@ -1194,71 +1035,226 @@ export default function SkyView({
         </svg>
 
         {/* Small floating HUD helper top-left */}
-        <div className="absolute top-2 left-2 text-xs font-mono text-slate-400 bg-slate-950/80 px-2.5 py-1 rounded border border-slate-800/50 flex items-center gap-1.5 pointer-events-none shadow-[0_4px_12px_rgba(0,0,0,0.5)]">
-          <Eye className="w-3 h-3 text-emerald-400 animate-pulse" />
-          <span>POLAR HORIZON: R=90-ALT | AZ=CW</span>
+        <div className="absolute top-2 left-2 text-xs tabular-nums text-slate-400 bg-slate-950/80 px-2.5 py-1 rounded border border-slate-800/50 flex items-center gap-1.5 pointer-events-none ">
+          <Eye className="w-3 h-3 text-emerald-400 " />
+          <span>Centre is straight up, the edge is the horizon</span>
+        </div>
+      </div>
+
+      {/* Bortle Scale Light Pollution Selector & Deep-Space Toggle */}
+      <div className="bg-slate-900/40 border border-slate-800/60 rounded-lg p-2.5 mb-3 flex flex-col gap-2.5" id="bortle-darkness-controls" style={{ marginTop: 12 }}>
+        <div className="flex items-center justify-between">
+          <span className="text-xs tabular-nums text-slate-400 font-semibold flex items-center gap-1">
+            <Radio className="w-3.5 h-3.5 text-indigo-400 " />
+            Light pollution (Bortle scale)
+          </span>
+          <span className="text-xs tabular-nums font-semibold text-indigo-300 bg-indigo-950/60 border border-indigo-800/40 px-2 py-0.5 rounded ">
+            Class {bortleScale}: {
+              bortleScale <= 2 ? "Pristine" :
+              bortleScale <= 4 ? "Rural" :
+              bortleScale <= 6 ? "Suburban" :
+              bortleScale <= 8 ? "Urban" : "Inner-city"
+            }
+          </span>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-center gap-3">
+            <span className="text-xs tabular-nums text-emerald-400 font-semibold">Dark (1)</span>
+            <input
+              type="range"
+              min="1"
+              max="9"
+              step="1"
+              value={bortleScale}
+              onChange={(e) => setBortleScale(parseInt(e.target.value))}
+              className="flex-1 accent-indigo-500 h-1 bg-slate-950 rounded-lg appearance-none cursor-pointer"
+              id="bortle-slider"
+            />
+            <span className="text-xs tabular-nums text-amber-500 font-semibold">Glare (9)</span>
+          </div>
+          <span className="text-xs tabular-nums text-slate-400 leading-normal block">
+            {bortleScale <= 2 ? "Excellent dark sky. Star clusters, nebulae, and faint satellites are fully detectable (Limiting Mag 4.5)." :
+             bortleScale <= 4 ? "Rural/semi-suburban. Good visibility, faint star formations visible in clear atmospheric patches (Limiting Mag 3.7)." :
+             bortleScale <= 6 ? "Standard Suburban. Medium light pollution. Faint deep space objects shielded by airglow (Limiting Mag 2.9)." :
+             bortleScale <= 8 ? "Bright Urban transition. Heavy light pollution. Only major stars and planetary bodies resolved (Limiting Mag 2.1)." :
+             "Extreme Inner-city sky. Severe luminous glare. Only the Moon and major solar planets cut through the haze (Limiting Mag 1.3)."}
+          </span>
+        </div>
+
+        <div className="h-[1px] bg-slate-800/30 my-0.5" />
+
+        <div>
+          <span className="text-xs tabular-nums text-slate-400 font-semibold flex items-center gap-1.5 mb-2">
+            <Orbit className="w-3.5 h-3.5 text-indigo-400" />
+            Show on the chart
+          </span>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            <button
+              type="button"
+              onClick={() => setShowStars(!showStars)}
+              className={`py-1 px-2 rounded text-xs tabular-nums font-semibold transition-colors cursor-pointer border flex items-center justify-between ${
+ showStars 
+ ? 'bg-slate-800/80 text-emerald-400 border-emerald-500/20' 
+ : 'bg-slate-950 text-slate-600 border-slate-900'
+ }`}
+            >
+              <span>⭐ Stars</span>
+              <span>{showStars ? 'On' : 'Off'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowConstellations(!showConstellations)}
+              className={`py-1 px-2 rounded text-xs tabular-nums font-semibold transition-colors cursor-pointer border flex items-center justify-between ${
+ showConstellations 
+ ? 'bg-slate-800/80 text-cyan-400 border-cyan-500/20' 
+ : 'bg-slate-950 text-slate-600 border-slate-900'
+ }`}
+            >
+              <span>🌌 Constell</span>
+              <span>{showConstellations ? 'On' : 'Off'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowPlanets(!showPlanets)}
+              className={`py-1 px-2 rounded text-xs tabular-nums font-semibold transition-colors cursor-pointer border flex items-center justify-between ${
+ showPlanets 
+ ? 'bg-slate-800/80 text-indigo-300 border-indigo-500/20' 
+ : 'bg-slate-950 text-slate-600 border-slate-900'
+ }`}
+            >
+              <span>🪐 Planets</span>
+              <span>{showPlanets ? 'On' : 'Off'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowSatellites(!showSatellites)}
+              className={`py-1 px-2 rounded text-xs tabular-nums font-semibold transition-colors cursor-pointer border flex items-center justify-between ${
+ showSatellites 
+ ? 'bg-slate-800/80 text-emerald-400 border-emerald-500/20 ' 
+ : 'bg-slate-950 text-slate-600 border-slate-900'
+ }`}
+            >
+              <span>📡 Satellites</span>
+              <span>{showSatellites ? 'On' : 'Off'}</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="h-[1px] bg-slate-800/30 my-1.5" />
+
+        <div>
+          <span className="text-xs tabular-nums text-slate-400 font-semibold flex items-center gap-1.5 mb-2">
+            <Radio className="w-3.5 h-3.5 text-emerald-400" />
+            Effects
+          </span>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+            <button
+              type="button"
+              onClick={() => setShowDeepSpaceMap(!showDeepSpaceMap)}
+              className={`col-span-2 sm:col-span-1 py-1.5 px-2 rounded text-xs tabular-nums font-semibold transition-colors cursor-pointer border flex items-center justify-between gap-1 ${
+ showDeepSpaceMap 
+ ? 'bg-indigo-600/20 text-indigo-300 border-indigo-500/50 ' 
+ : 'bg-slate-950/50 text-slate-500 border-slate-800 hover:text-slate-300'
+ }`}
+              title="Faint background stars"
+            >
+              <span className="flex items-center gap-1"><Sparkles className="w-3 h-3 shrink-0" />Faint stars</span>
+              <span>{showDeepSpaceMap ? 'On' : 'Off'}</span>
+            </button>
+            <div
+              className={`py-1.5 px-2 rounded text-xs tabular-nums font-semibold border flex items-center justify-between bg-indigo-950/20 border-indigo-500/20`}
+              title="Current Bortle Atmosphere calibration status"
+              id="city-glare-display-btn"
+            >
+              <span className="flex items-center gap-1 text-indigo-300">🌆 City glare</span>
+              <span className={cityLightsFilter ? "text-amber-400 animate-pulse font-bold" : "text-emerald-400 font-bold"}>
+                {cityLightsFilter ? 'Glare on' : 'Glare off'}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setShowAudioPings(!showAudioPings);
+                if (audioCtx && audioCtx.state === 'suspended') {
+                  audioCtx.resume();
+                }
+              }}
+              className={`py-1.5 px-2 rounded text-xs tabular-nums font-semibold transition-colors cursor-pointer border flex items-center justify-between ${
+ showAudioPings 
+ ? 'bg-emerald-950/30 text-emerald-400 border-emerald-500/30 ' 
+ : 'bg-slate-950 text-slate-500 border-slate-900 hover:text-slate-300'
+ }`}
+              title="Acoustic sonification beeps when radar sweep crosses visible objects"
+              id="sonar-audio-toggle-btn"
+            >
+              <span className="flex items-center gap-1">
+                {showAudioPings ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
+                Radar ping
+              </span>
+              <span>{showAudioPings ? 'Live' : 'Muted'}</span>
+            </button>
+          </div>
         </div>
       </div>
 
       {/* Embedded Real-time Telemetry HUD readout panel */}
-      <div className="bg-slate-950/85 border border-emerald-500/20 rounded-lg p-3 font-mono text-xs leading-relaxed text-emerald-400 shadow-[inset_0_0_12px_rgba(16,185,129,0.04)] mb-4 h-[135px] flex flex-col">
-        <div className="flex items-center justify-between border-b border-emerald-500/10 pb-1.5 mb-1.5 shrink-0">
-          <div className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-emerald-300">
-            <Radio className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
-            <span>Scope Telemetry Receiver</span>
+      <div className="bg-slate-950/85 border border-emerald-500/20 rounded-lg p-3 tabular-nums text-xs leading-relaxed text-emerald-400 mb-3">
+        <div className="flex items-center justify-between gap-2 border-b border-emerald-500/10 pb-1.5 mb-1.5">
+          <div className="flex items-center gap-1.5 font-semibold text-emerald-300 min-w-0">
+            <Radio className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+            <span>Selected</span>
+            {activeObj && <span className="text-white truncate">{activeObj.name}</span>}
           </div>
-          <div className="flex items-center gap-1 text-xs text-emerald-500 font-bold">
-            <Zap className="w-2.5 h-2.5 animate-bounce text-amber-400" />
-            <span>FEED ACTIVE</span>
+          <div className="flex items-center gap-2 text-xs font-semibold shrink-0">
+            {activeObj && <span className="text-emerald-400">Locked</span>}
+            <span className="flex items-center gap-1 text-emerald-500"><Zap className="w-2.5 h-2.5 text-amber-400" />Live</span>
           </div>
         </div>
-        
-        <div className="flex-1 overflow-y-auto pr-1">
-          {activeObj ? (
-            <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
-              <div>TARGET: <span className="text-white font-bold uppercase tracking-wide">{activeObj.name}</span></div>
-              <div>STATUS: <span className="font-bold text-emerald-400 uppercase">LOCKED</span></div>
-              <div>ELEVATION: <span className="text-amber-400 font-bold">{activeObj.localCoordinates?.altitude != null ? `${activeObj.localCoordinates.altitude.toFixed(3)}°` : (activeObj.altitude != null ? `${activeObj.altitude.toFixed(3)}°` : 'N/A')}</span></div>
-              <div>AZIMUTH: <span className="text-amber-400 font-bold">{activeObj.localCoordinates?.azimuth != null ? `${activeObj.localCoordinates.azimuth.toFixed(3)}°` : (activeObj.azimuth != null ? `${activeObj.azimuth.toFixed(3)}°` : 'N/A')}</span></div>
+
+        {activeObj ? (
+          <div className="text-xs">
+            <div className="flex flex-wrap gap-x-4 gap-y-0.5">
+              <span>Elevation: <span className="text-amber-400 font-semibold">{activeObj.localCoordinates?.altitude != null ? `${activeObj.localCoordinates.altitude.toFixed(3)}°` : (activeObj.altitude != null ? `${activeObj.altitude.toFixed(3)}°` : 'N/A')}</span></span>
+              <span>Azimuth: <span className="text-amber-400 font-semibold">{activeObj.localCoordinates?.azimuth != null ? `${activeObj.localCoordinates.azimuth.toFixed(3)}°` : (activeObj.azimuth != null ? `${activeObj.azimuth.toFixed(3)}°` : 'N/A')}</span></span>
               {activeObj.localCoordinates?.rangeKm != null && (
-                <div className="col-span-2">DISTANCE: <span className="text-emerald-300 font-semibold">{activeObj.localCoordinates.rangeKm.toLocaleString()} km</span></div>
+                <span>Distance: <span className="text-emerald-300 font-semibold">{activeObj.localCoordinates.rangeKm.toLocaleString()} km</span></span>
               )}
               {activeObj.abbreviation != null && (
-                <div className="col-span-2">CONST ABBR: <span className="text-cyan-400 font-bold">{activeObj.abbreviation} (Brightest: {activeObj.brightestStar})</span></div>
-              )}
-              {activeObj.description && (
-                <div className="col-span-2 text-slate-400 text-xs mt-1.5 italic border-t border-emerald-500/5 pt-1 text-left leading-relaxed">
-                  {activeObj.description}
-                </div>
+                <span>Const abbr: <span className="text-cyan-400 font-semibold">{activeObj.abbreviation} (Brightest: {activeObj.brightestStar})</span></span>
               )}
             </div>
-          ) : (
-            <div className="text-slate-500 italic text-center py-2 h-full flex items-center justify-center text-xs">
-              Hover or click any celestial object or constellation on the radar grid to bind telemetry feed.
-            </div>
-          )}
-        </div>
+            {activeObj.description && (
+              <div className="text-slate-400 text-xs mt-1 italic border-t border-emerald-500/5 pt-1 text-left leading-relaxed">
+                {activeObj.description}
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="text-slate-500 italic text-center py-1 text-xs">
+            Hover or click any celestial object or constellation on the radar grid to bind telemetry feed.
+          </div>
+        )}
       </div>
 
       {/* Planisphere details legend block */}
-      <div className="border-t border-slate-900 pt-3">
-        <span className="text-xs font-semibold text-slate-500 font-mono tracking-wider block mb-2 uppercase">LOCKED FEED SIGNATURES:</span>
-        <div className="grid grid-cols-4 gap-1 text-xs font-mono text-slate-400">
+      <div className="border-t border-slate-900 pt-3 flex items-center gap-2">
+        <span className="text-xs font-semibold text-slate-500 tabular-nums shrink-0">Legend</span>
+        <div className="flex-1 grid grid-cols-4 gap-1 text-xs tabular-nums text-slate-400">
           <div className="flex items-center gap-1 bg-slate-900/30 p-1 rounded border border-slate-900 justify-center">
             <span className="h-1.5 w-1.5 rounded-full bg-white" />
-            <span>STARS</span>
+            <span>Stars</span>
           </div>
           <div className="flex items-center gap-1 bg-slate-900/30 p-1 rounded border border-slate-900 justify-center">
             <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
-            <span>CONSTELL</span>
+            <span>Constell</span>
           </div>
           <div className="flex items-center gap-1 bg-slate-900/30 p-1 rounded border border-slate-900 justify-center">
             <span className="h-1.5 w-1.5 rounded-full bg-indigo-400" />
-            <span>PLANETS</span>
+            <span>Planets</span>
           </div>
           <div className="flex items-center gap-1 bg-slate-900/30 p-1 rounded border border-slate-900 justify-center">
-            <span className="h-2 text-emerald-400 font-bold block" style={{ transform: 'translateY(-1px)' }}>+</span>
-            <span>SATELL</span>
+            <span className="h-2 text-emerald-400 font-semibold block" style={{ transform: 'translateY(-1px)' }}>+</span>
+            <span>Satell</span>
           </div>
         </div>
       </div>
