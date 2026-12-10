@@ -15,22 +15,24 @@ import {
   Maximize2,
   ShieldAlert,
   Volume2,
-  VolumeX
+  VolumeX,
+  Sun,
+  Moon
 } from 'lucide-react';
 
 import SearchBar from './components/SearchBar';
-import Globe from './components/Globe';
+import Globe3D, { GlobeSat } from './components/Globe3D';
 import SkyView from './components/SkyView';
 import ObjectPanel from './components/ObjectPanel';
 import ObjectCard from './components/ObjectCard';
-import ObservationControlHub from './components/ObservationControlHub';
 import AtmosphericSuitability from './components/AtmosphericSuitability';
 import FunFactPanel from './components/FunFactPanel';
 import { synth } from './lib/synth';
+import ZenithMark from './components/ZenithMark';
 
 import { Observer, CelestialObject, ObsLog } from './types';
 import { useObserver } from './context/ObserverContext';
-import { getIssPositionAtTime } from './lib/satellite';
+import { getIssPositionAtTime, getIssFuturePath } from './lib/satellite';
 import { getSunriseSunset } from './lib/astronomy';
 import { getSatellitePosition } from './lib/satellite_helper';
 
@@ -145,6 +147,7 @@ export default function App() {
   
   // Custom States for 4 New Features:
   const [bortleScale, setBortleScale] = useState<number>(3); // Feature 1: Bortle Light Pollution scale (Class 1 to 9)
+  const [sunlight, setSunlight] = useState(true);
   const [nightVision, setNightVision] = useState<boolean>(false); // Night Vision mode state
   const [soundEnabled, setSoundEnabled] = useState<boolean>(false);
 
@@ -170,39 +173,6 @@ export default function App() {
     prevVisibleRef.current = isCurrentlyVisible;
   }, [selectedObject?.localCoordinates?.altitude, soundEnabled, selectedObject?.id]);
   
-  // Feature 2: Stargazing Quest (Find Constellation Challenge)
-  const questList = useMemo(() => ["urmajor", "orion", "cassiopeia", "cygnus", "leo", "urminor", "pegasus", "taurus"], []);
-  const [questIndex, setQuestIndex] = useState<number>(0);
-  const [questScore, setQuestScore] = useState<number>(0);
-  const [questCompleted, setQuestCompleted] = useState<boolean>(false);
-  const currentQuestId = questList[questIndex];
-  
-  // Check if selected object completes the quest
-  useEffect(() => {
-    if (selectedObject && selectedObject.type === 'constellation' && selectedObject.id === currentQuestId) {
-      if (!questCompleted) {
-        setQuestCompleted(true);
-        setQuestScore(prev => prev + 100);
-        // Play acoustic chime
-        try {
-          const AudioCtxClass = window.AudioContext || (window as any).webkitAudioContext;
-          if (AudioCtxClass) {
-            const ctx = new AudioCtxClass();
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.frequency.setValueAtTime(880, ctx.currentTime);
-            gain.gain.setValueAtTime(0.05, ctx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.3);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start();
-            osc.stop(ctx.currentTime + 0.3);
-          }
-        } catch (e) {}
-      }
-    }
-  }, [selectedObject?.id, currentQuestId, questCompleted]);
-
   // Logs & Tabs swaps
   const [savedLogs, setSavedLogs] = useState<ObsLog[]>(DEFAULT_LOGS);
 
@@ -251,7 +221,8 @@ export default function App() {
   useEffect(() => {
     if (timeMultiplier === 0) return; // Paused
 
-    const intervalMs = 50; // Update 20 times per second for smooth gliding
+    // perf: real time only needs 1 tick/s; warp ticks faster so motion stays fluid
+    const intervalMs = timeMultiplier === 1 ? 1000 : 100;
     const multiplier = timeMultiplier === 300 ? 600 : timeMultiplier;
     const stepMs = intervalMs * multiplier;
 
@@ -341,7 +312,7 @@ export default function App() {
     // Planets ra/dec estimations
     const mockPlanets = [
       { id: "sun", name: "Sun", type: "star" as const, color: "#FDB813", size: 12, ra: 45, dec: 15, magnitude: -26.74, description: "The star at the center of the Solar System." },
-      { id: "moon", name: "Moon", type: "satellite" as const, color: "#E6E6FA", size: 8, ra: 120, dec: 5, magnitude: -12.74, description: "Earth's only natural satellite in synchronous rotation." },
+      { id: "moon", name: "Moon", type: "satellite" as const, color: "#f4eedf", size: 8, ra: 120, dec: 5, magnitude: -12.74, description: "Earth's only natural satellite in synchronous rotation." },
       { id: "mars", name: "Mars", type: "planet" as const, color: "#E27B58", size: 5, ra: 210, dec: -10, magnitude: -1.5, description: "The dusty, cold desert world with a thin atmospheric shell." },
       { id: "venus", name: "Venus", type: "planet" as const, color: "#E3BB76", size: 6, ra: 85, dec: 22, magnitude: -4.4, description: "The hottest world in our solar matrix, shrouded in thick yellow clouds." },
       { id: "jupiter", name: "Jupiter", type: "planet" as const, color: "#D4A373", size: 10, ra: 315, dec: -15, magnitude: -2.7, description: "The massive gas giant star system, famous for its Galilean moons." }
@@ -384,7 +355,7 @@ export default function App() {
       { id: "mangalyaan", name: "Mangalyaan (Mars Orbiter)", color: "#f87171", lat: 10, lng: -45, magnitude: 3.8, description: "India's landmark Mars Orbiter Mission (MOM).", inclination: 19.2, period: 5520, altitude: 430 },
       { id: "aditya-l1", name: "Aditya-L1 Solar Probe", color: "#fbbf24", lat: -15, lng: 30, magnitude: 4.2, description: "India's first space-based observatory probing solar wind.", inclination: 7.3, period: 6100, altitude: 950 },
       { id: "cartosat-3", name: "Cartosat-3", color: "#38bdf8", lat: 45, lng: 110, magnitude: 2.5, description: "Advanced Indian earth observation satellite carrying high-precision optical mapping sensors.", inclination: 97.9, period: 5820, altitude: 509 },
-      { id: "aryabhata", name: "Aryabhata", color: "#ae78ff", lat: 25, lng: 75, magnitude: 4.5, description: "India's historic first satellite launched in 1975.", inclination: 50.7, period: 5780, altitude: 560 },
+      { id: "aryabhata", name: "Aryabhata", color: "#7cc4ff", lat: 25, lng: 75, magnitude: 4.5, description: "India's historic first satellite launched in 1975.", inclination: 50.7, period: 5780, altitude: 560 },
       { id: "hst", name: "Hubble Space Telescope", color: "#93C5FD", lat: 20, lng: -140, magnitude: 1.5, description: "Fabulous cosmic observatory orbiting Earth since 1990.", inclination: 28.47, period: 5760, altitude: 540 },
       { id: "starlink-1", name: "Starlink Tracker-A", color: "#A7F3D0", lat: 51, lng: -10, magnitude: 2.8, description: "SpaceX telecommunication satellite constellation component.", inclination: 53.0, period: 5400, altitude: 550 },
       { id: "starlink-2", name: "Starlink Tracker-B", color: "#A7F3D0", lat: 51.5, lng: -12, magnitude: 3.0, description: "SpaceX telecommunication satellite constellation component.", inclination: 53.0, period: 5400, altitude: 545 },
@@ -491,239 +462,214 @@ export default function App() {
     }
   };
 
-  // Fluctuating Signal Strength simulation based on active time & weather (cloudCover)
-  const signalStrength = useMemo(() => {
-    const weatherImpact = cloudCover ? cloudCover * 0.4 : 10;
-    const timeFactor = Math.sin(activeTime / 15000) * 12 + Math.cos(activeTime / 45000) * 8;
-    const base = 85 - weatherImpact + timeFactor;
-    return Math.max(15, Math.min(100, Math.round(base)));
-  }, [activeTime, cloudCover]);
+  const fmtCoord = (v: number, pos: string, neg: string) => `${Math.abs(v).toFixed(2)}° ${v >= 0 ? pos : neg}`;
+  const speeds: { value: number; label: string; icon?: typeof Play }[] = [
+    { value: 0, label: 'Pause', icon: Pause },
+    { value: 1, label: 'Live', icon: Play },
+    { value: 10, label: '10×', icon: FastForward },
+    { value: 300, label: 'Warp' },
+  ];
 
-  const barsActive = useMemo(() => {
-    if (signalStrength > 80) return 5;
-    if (signalStrength > 60) return 4;
-    if (signalStrength > 40) return 3;
-    if (signalStrength > 20) return 2;
-    return 1;
-  }, [signalStrength]);
+  // Globe data: positions every tick, orbit tracks once a minute
+  const trackMinute = Math.floor(activeTime / 60000);
+  const tracks = useMemo(() => {
+    const t0 = trackMinute * 60000;
+    const out: Record<string, [number, number][]> = { iss: getIssFuturePath(t0) };
+    satellites.forEach((s, idx) => {
+      if (!s.period || !s.inclination) return;
+      const pts: [number, number][] = [];
+      for (let k = 0; k <= 90; k++) {
+        const p = getSatellitePosition(s.inclination, s.period, s.altitude ?? 500, idx + 1, t0 + (k / 90 - 0.5) * s.period * 1000);
+        pts.push([p.latitude, p.longitude]);
+      }
+      out[s.id] = pts;
+    });
+    return out;
+  }, [trackMinute, satellites.length]);
+  const globeSats: GlobeSat[] = useMemo(() => {
+    const list = [...(iss ? [iss] : []), ...satellites];
+    return list.filter((s) => s.coordinates).map((s) => ({
+      id: s.id, name: s.name, color: s.color,
+      lat: s.coordinates!.latitude, lng: s.coordinates!.longitude,
+      altKm: s.id === 'iss' ? (s.coordinates as any).altitude ?? 420 : s.altitude ?? 500,
+      // only the selected object and the ISS draw their orbit, so the globe stays readable
+      track: s.id === selectedObject?.id || s.id === 'iss' ? tracks[s.id] : undefined,
+    }));
+  }, [iss, satellites, tracks, selectedObject?.id]);
 
   return (
-    <div className={`min-h-screen flex flex-col justify-between font-sans selection:bg-indigo-500/30 selection:text-white ${nightVision ? 'night-vision' : ''}`} id="zenith-app-root">
-      {/* 1. Header Banner */}
-      <header className="border-b border-white/10 bg-slate-950/55 backdrop-blur-xl px-4 md:px-8 py-3.5 md:py-4 sticky top-0 z-50 shadow-[inset_0_1px_1px_rgba(255,255,255,0.07),0_10px_30px_-10px_rgba(0,0,0,0.5)]">
-        <div className="max-w-[1920px] mx-auto w-full flex flex-col lg:flex-row items-center justify-between gap-3.5">
-          <div className="flex flex-col sm:flex-row items-center justify-between w-full lg:w-auto gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full border border-indigo-500/30 flex items-center justify-center bg-indigo-500/10 shadow-[0_0_12px_rgba(129,140,248,0.2)] shrink-0">
-                <div className="w-5 h-5 rounded-full bg-indigo-400 shadow-[0_0_10px_rgba(129,140,248,0.8)] animate-pulse flex items-center justify-center">
-                  <Orbit className="w-3 h-3 text-slate-950 animate-spin-slow" />
-                </div>
-              </div>
-              <div className="flex flex-col">
-                <div className="flex items-center gap-1.5">
-                  <h1 className="text-lg md:text-xl font-serif tracking-[0.18em] text-slate-50 leading-none">ZENITH</h1>
-                  <span className="text-[10px] md:text-xs font-mono font-bold bg-indigo-950/80 text-indigo-400 border border-indigo-500/25 px-1.5 py-0.5 rounded uppercase leading-none">V1.4</span>
-                </div>
-                <p className="text-[10px] font-mono tracking-wider text-slate-500 uppercase mt-0.5 hidden sm:block">Horizontal Satellite & Planet Mapping Interface</p>
-              </div>
-            </div>
-
-            {/* Night Vision Toggle Group */}
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setNightVision(!nightVision)}
-                className={`flex items-center gap-1.5 border shadow-sm backdrop-blur-md rounded-xl py-2 px-3.5 transition-all duration-300 cursor-pointer active:scale-95 text-[11px] ${
-                  nightVision
-                    ? 'bg-red-950/50 border-red-500/50 text-red-400 shadow-[0_0_12px_rgba(239,68,68,0.25)] font-extrabold animate-pulse'
-                    : 'bg-white/[0.03] border-white/10 hover:border-white/20 text-slate-400 hover:text-slate-200'
-                }`}
-                id="night-vision-toggle-btn"
-                title="Toggle monochromatic deep red night vision mode for field observation"
-              >
-                <div className={`w-1.5 h-1.5 rounded-full ${nightVision ? 'bg-red-500 animate-ping' : 'bg-slate-500'}`} />
-                <span className="font-bold font-mono uppercase tracking-wider">NIGHT VISION</span>
-              </button>
-            </div>
+    <div className={`min-h-screen flex flex-col font-sans ${nightVision ? 'night-vision' : ''}`} id="zenith-app-root">
+      <div className="relative">
+        {/* One stage: the live Earth fills the screen, everything that changes it sits on it */}
+        <section className="relative h-[680px] md:h-[88svh] md:min-h-[640px] md:max-h-[940px] overflow-hidden bg-[#03070f]" aria-label="3D globe">
+          <div className="absolute inset-0 lg:right-[420px] xl:right-[460px]">
+          <Globe3D
+            time={activeTime}
+            observer={{ lat: observer.latitude, lng: observer.longitude }}
+            sats={globeSats}
+            sunlight={sunlight}
+            selectedId={selectedObject?.id ?? null}
+            onSelectSat={(id) => {
+              const obj = id === 'iss' ? iss : satellites.find((s) => s.id === id);
+              if (obj) handleSelectObject(obj);
+            }}
+            onPickLocation={(lat, lng) => setObserver({ name: `Pinned spot (${lat.toFixed(2)}, ${lng.toFixed(2)})`, latitude: lat, longitude: lng, elevationM: 100 })}
+          />
           </div>
+          <span className="shooting-star" aria-hidden="true" />
 
-          {/* Dark-Sky Alert when light pollution is high */}
-          {bortleScale >= 5 && (
-            <div className="flex flex-col sm:flex-row items-center gap-3 bg-amber-950/40 border border-amber-500/30 rounded-xl p-2.5 px-4 shadow-[0_0_12px_rgba(245,158,11,0.06)] animate-pulse w-full lg:w-auto" id="dark-sky-alert-prompt">
-              <div className="flex items-center gap-2 w-full">
-                <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0 animate-bounce" />
-                <div className="flex flex-col text-left">
-                  <span className="text-[10px] font-bold text-amber-400 font-mono tracking-wider uppercase leading-none">DARK-SKY ALERT</span>
-                  <span className="text-[10px] text-amber-200 font-mono mt-0.5 leading-tight">
-                    High glare (Bortle Class {bortleScale}) detected! Relocate to pristine dark skies for optimal observation.
-                  </span>
-                </div>
-              </div>
-              <button
-                onClick={() => {
-                  setObserver({
-                    name: "Mauna Kea Dark Sky Reserve (Bortle Class 1)",
-                    latitude: 19.8206,
-                    longitude: -155.4681,
-                    elevationM: 4205
-                  });
-                  setBortleScale(1);
-                }}
-                className="w-full sm:w-auto p-1 px-2.5 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold font-mono text-[10px] uppercase tracking-wider cursor-pointer shadow-md transition-all active:scale-95 shrink-0"
-              >
-                Shift Coordinates
-              </button>
-            </div>
-          )}
-
-          {/* Header Node Location and Fluctuating Signal Strength Indicator */}
-          <div className="hidden lg:flex items-center gap-4 bg-white/[0.03] border border-white/10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.04)] backdrop-blur-md rounded-xl p-2 px-4" id="header-signal-station">
-            <div className="flex flex-col text-left">
-              <span className="text-[10px] font-bold text-slate-500 font-mono block leading-none uppercase tracking-wider">NODE LOCATORS</span>
-              <span className="text-xs md:text-sm font-bold text-indigo-300 mt-1 block font-mono">
-                {observer.latitude >= 0 ? '+' : ''}{observer.latitude.toFixed(4)}°N, {observer.longitude >= 0 ? '+' : ''}{observer.longitude.toFixed(4)}°E
+          <div className="pointer-events-none absolute inset-x-0 top-0 lg:right-[420px] xl:right-[460px] px-4 pt-6 flex flex-col items-center text-center gap-2">
+            <a href="/" className="pointer-events-auto flex items-center gap-2" aria-label="Zenith home">
+              <ZenithMark size={34} />
+              <span className="font-display text-[30px] leading-none font-semibold">zenith</span>
+            </a>
+            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-sm">
+              <span className="flex items-center gap-1.5">
+                <MapPin className="w-3.5 h-3.5 text-yolk" />
+                <span className="text-chalk">{observer.name}</span>
+              </span>
+              <span className="flex items-center gap-2 text-chalk font-semibold tabular-nums">
+                {timeMultiplier === 1 && timeOffsetHours === 0 && <span className="live-dot" title="Live" />}
+                {new Date(activeTime).toUTCString().slice(17, 25)} UTC
+              </span>
+              <span className="text-haze hidden sm:flex items-center gap-3">
+                <span className="flex items-center gap-1"><Sun className="w-3.5 h-3.5 text-yolk" />{sunrise}</span>
+                <span className="flex items-center gap-1"><Moon className="w-3.5 h-3.5" />{sunset}</span>
               </span>
             </div>
-            <div className="h-6 w-[1px] bg-slate-800/80" />
-            <div className="flex items-center gap-2.5">
-              <div className="flex flex-col text-right">
-                <span className="text-[10px] font-bold text-slate-500 font-mono block leading-none tracking-wider">TELEMETRY LINK</span>
-                <span className={`text-[11px] font-bold font-mono mt-1 block uppercase leading-none ${
-                  signalStrength > 60 ? 'text-emerald-400' : signalStrength > 30 ? 'text-amber-400' : 'text-red-400 animate-pulse'
-                }`}>
-                  {signalStrength > 80 ? 'EXCELLENT' : signalStrength > 60 ? 'GOOD' : signalStrength > 30 ? 'FAIR' : 'MARGINAL'} ({signalStrength}%)
-                </span>
-              </div>
-              <div className="flex items-end gap-[3px] h-3.5" title={`Signal strength: ${signalStrength}%`}>
-                {[1, 2, 3, 4, 5].map((bar) => (
-                  <div
-                     key={bar}
-                     className={`w-[3px] rounded-t-sm transition-all duration-300 ${
-                       bar <= barsActive 
-                         ? (signalStrength > 60 ? 'bg-emerald-400 shadow-[0_0_4px_rgba(52,211,153,0.4)]' : signalStrength > 30 ? 'bg-amber-400' : 'bg-red-500 animate-pulse') 
-                         : 'bg-slate-800/80'
-                     }`}
-                     style={{ height: `${bar * 20}%` }}
-                   />
+            <p className="text-xs text-haze">Drag to spin. Click a dot to follow it, or the Earth to stand there.</p>
+          </div>
+
+          {/* Clock, night vision and time travel: one bar along the bottom of the globe */}
+          <div className="absolute inset-x-3 bottom-3 md:inset-x-6 md:bottom-6 lg:right-[444px] xl:right-[484px] flex flex-col gap-3 rounded-2xl border-2 border-line bg-night/85 px-4 py-3" id="temporal-warp-panel">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-1 rounded-full border-2 border-line bg-night/90 p-1" role="group" aria-label="Clock speed">
+                {speeds.map(({ value, label, icon: Icon }) => (
+                  <button
+                    key={value}
+                    onClick={() => setTimeMultiplier(value)}
+                    aria-pressed={timeMultiplier === value}
+                    className={`flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                      timeMultiplier === value ? 'bg-yolk text-night' : 'text-haze hover:text-chalk'
+                    }`}
+                    title={value === 0 ? 'Freeze the sky' : value === 1 ? 'Real time' : `Run the sky ${value === 300 ? '600' : value}× faster`}
+                  >
+                    {Icon && <Icon className="w-3.5 h-3.5" />}
+                    {label}
+                  </button>
                 ))}
               </div>
+              <button
+                onClick={() => setSunlight(!sunlight)}
+                aria-pressed={sunlight}
+                className={`flex items-center gap-1.5 rounded-full border-2 px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                  sunlight ? 'border-yolk text-yolk bg-night/90' : 'border-line bg-night/90 text-haze hover:text-chalk'
+                }`}
+                title={sunlight ? 'Showing day and night as they are right now. Click to light the whole Earth evenly' : 'Earth evenly lit. Click to show real day and night'}
+              >
+                <Sun className="w-3.5 h-3.5" />
+                <span>{sunlight ? 'Sunlight on' : 'Sunlight off'}</span>
+              </button>
+              <button
+                onClick={() => setNightVision(!nightVision)}
+                aria-pressed={nightVision}
+                className={`flex items-center gap-1.5 rounded-full border-2 px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                  nightVision ? 'border-coral bg-coral text-night' : 'border-line bg-night/90 text-haze hover:text-chalk'
+                }`}
+                title="Turn the screen red to keep your eyes adjusted to the dark"
+              >
+                <Eye className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Night vision</span>
+              </button>
+            </div>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5">
+            <div className="flex items-baseline gap-2 shrink-0 sm:w-40">
+              <span className="font-display text-lg font-semibold">Time travel</span>
+              <span className={`text-sm font-semibold ${timeOffsetHours === 0 ? 'text-mint' : 'text-yolk'}`}>
+                {timeOffsetHours === 0 ? 'Now' : `${timeOffsetHours > 0 ? '+' : '−'}${Math.abs(timeOffsetHours).toFixed(1)} h`}
+              </span>
+            </div>
+            <div className="flex-1 flex flex-col gap-0.5">
+              <input
+                type="range" min="-12" max="12" step="0.1"
+                value={timeOffsetHours}
+                onChange={(e) => setTimeOffsetHours(parseFloat(e.target.value))}
+                className="zrange w-full"
+                style={{ ['--p' as string]: `${((timeOffsetHours + 12) / 24) * 100}%` }}
+                id="time-warp-slider"
+                aria-label="Shift the sky up to 12 hours back or forward"
+              />
+              <div className="flex justify-between text-xs text-haze"><span>12 h ago</span><span>Now</span><span>12 h ahead</span></div>
+            </div>
+            <button
+              onClick={() => setTimeOffsetHours(0)}
+              disabled={timeOffsetHours === 0}
+              className="zbtn zbtn-yolk !py-1.5 !px-4 text-sm cursor-pointer self-start sm:self-auto disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none"
+              id="reset-warp-btn"
+            >
+              Back to now
+            </button>
             </div>
           </div>
+        </section>
 
-          {/* Calendar Clock & Warp Speed Rig */}
-          <div className="flex flex-wrap items-center justify-center gap-3 bg-white/[0.03] border border-white/10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.04)] backdrop-blur-md rounded-xl p-2 px-3.5 w-full lg:w-auto text-xs" id="simulator-chronostat">
-            <div className="flex items-center gap-2 min-w-max">
-              <Calendar className="w-4 h-4 text-slate-500" />
-              <div className="text-left font-mono">
-                <span className="text-[9px] font-semibold text-slate-500 block leading-none uppercase tracking-wider">STATION COORD TIME</span>
-                <span className="text-xs md:text-sm font-bold text-slate-200 mt-0.5 block">
-                  {new Date(activeTime).toUTCString().replace("GMT", "UTC")}
-                </span>
-              </div>
-            </div>
-
-            <div className="hidden sm:block h-6 w-[1px] bg-slate-800" />
-
-            {/* Sunrise & Sunset Indicators */}
-            <div className="flex items-center gap-2.5 min-w-max">
-              <div className="text-right font-mono">
-                <span className="text-[9px] font-bold text-amber-500 block leading-none tracking-wider">☀ RISE</span>
-                <span className="text-[10px] font-semibold text-slate-300 mt-0.5 block font-bold">
-                  {sunrise}
-                </span>
-              </div>
-              <div className="h-5 w-[1px] bg-slate-800/60" />
-              <div className="text-right font-mono">
-                <span className="text-[9px] font-bold text-indigo-400 block leading-none tracking-wider">☽ SET</span>
-                <span className="text-[10px] font-semibold text-slate-300 mt-0.5 block font-bold">
-                  {sunset}
-                </span>
-              </div>
-            </div>
-
-            <div className="hidden sm:block h-6 w-[1px] bg-slate-800" />
-
-            {/* Time speed multiplier */}
-            <div className="flex items-center gap-1 min-w-max">
-              <button
-                onClick={() => setTimeMultiplier(0)}
-                className={`p-1.5 rounded transition cursor-pointer ${timeMultiplier === 0 ? 'bg-slate-800 text-indigo-400' : 'text-slate-500 hover:text-white'}`}
-                title="Pause celestial drift"
-                id="pause-sim-btn"
-              >
-                <Pause className="w-3.5 h-3.5" />
-              </button>
-              <button
-                onClick={() => setTimeMultiplier(1)}
-                className={`p-1.5 rounded transition cursor-pointer ${timeMultiplier === 1 ? 'bg-slate-800 text-indigo-400' : 'text-slate-500 hover:text-white'}`}
-                title="Real-time motion"
-                id="realtime-sim-btn"
-              >
-                <Play className="w-3.5 h-3.5" />
-              </button>
-              <button
-                onClick={() => setTimeMultiplier(10)}
-                className={`p-1.5 rounded transition cursor-pointer ${timeMultiplier === 10 ? 'bg-slate-800 text-indigo-400' : 'text-slate-500 hover:text-white'}`}
-                title="10x Sidereal speed"
-                id="fast-sim-btn-1"
-              >
-                <FastForward className="w-3.5 h-3.5" />
-              </button>
-              <button
-                onClick={() => setTimeMultiplier(300)}
-                className={`p-1 px-2.5 rounded transition cursor-pointer text-[10px] font-mono font-bold ${timeMultiplier === 300 ? 'bg-slate-800 text-indigo-400' : 'text-slate-500 hover:text-white border border-indigo-500/20'}`}
-                title="300x Orbit warp"
-                id="fast-sim-btn-2"
-              >
-                WARP
-              </button>
-            </div>
+        <aside className="px-4 md:px-8 pt-6 lg:p-0 lg:absolute lg:top-6 lg:right-6 lg:bottom-6 lg:w-[384px] xl:w-[424px] lg:overflow-y-auto" aria-label="Selected object">
+          <div key={selectedObject?.id ?? 'none'} className="animate-swap">
+          <ObjectCard
+            object={selectedObject}
+            observer={observer}
+            onGenerateLog={handleAddNewLog}
+            savedLogs={savedLogs}
+            temperature={temperature}
+            humidity={humidity}
+            currentTime={activeTime}
+            bortleScale={bortleScale}
+          />
           </div>
-        </div>
-      </header>
+        </aside>
+      </div>
 
-      {/* Weather Warning Banner */}
-      {cloudCover !== null && cloudCover > 60 && (
-        <div className="bg-red-950/40 border-b border-red-500/20 px-6 md:px-8 lg:px-12 py-2.5 text-red-500 font-mono text-sm transition-all" id="weather-cloud-warning">
-          <div className="max-w-[1920px] mx-auto w-full flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse animate-duration-1000" />
-              <span className="font-bold">WARNING: Visual Observation Compromised – Heavy Cloud Cover Detected</span>
-            </div>
-            <span className="text-xs opacity-75 hidden sm:inline-block">CLOUD COVER: {cloudCover}%</span>
+      {/* Two unequal columns, mirroring the stage above: wide content left, the sky chart right */}
+      <main className="flex-1 px-4 md:px-8 pt-6 pb-8 max-w-[1600px] mx-auto w-full flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start" id="dashboard-main-grid">
+      {(bortleScale >= 5 || (cloudCover !== null && cloudCover > 60)) && (
+        <div className="lg:col-span-2">
+          <div className="flex flex-col gap-2">
+            {cloudCover !== null && cloudCover > 60 && (
+              <div className="flex items-center gap-3 rounded-2xl border-2 border-coral/60 bg-coral/10 px-4 py-2.5 text-sm" id="weather-cloud-warning">
+                <ShieldAlert className="w-4 h-4 text-coral shrink-0" />
+                <span>It's {cloudCover}% cloudy here right now, so most of what's on the map will be hidden.</span>
+              </div>
+            )}
+            {bortleScale >= 5 && (
+              <div className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-yolk/60 bg-yolk/10 px-4 py-2.5 text-sm" id="dark-sky-alert-prompt">
+                <ShieldAlert className="w-4 h-4 text-yolk shrink-0" />
+                <span className="flex-1 min-w-[200px]">Bortle class {bortleScale} means a lot of glare. Only the brightest stars will show.</span>
+                <button
+                  onClick={() => { setObserver({ name: "Mauna Kea Observatory, Hawaii", latitude: 19.8206, longitude: -155.4681, elevationM: 4205 }); setBortleScale(1); }}
+                  className="zbtn zbtn-yolk !py-1.5 !px-4 text-xs cursor-pointer"
+                >
+                  Move to Mauna Kea
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}
-
-      {/* 2. Main Dashboard Interface */}
-      <main className="flex-1 p-6 lg:p-8 max-w-[1920px] mx-auto w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6" id="dashboard-main-grid">
-        {/* Left Hand: Controls & Earth Globe View (Size: 4 cols) */}
-        <div className="md:col-span-1 lg:col-span-4 flex flex-col gap-6" id="left-column-deck">
-          <div className="h-auto lg:h-[280px]">
-            <SearchBar onLocationChange={setObserver} currentObserver={observer} />
-          </div>
-          <div className="flex-1 min-h-[300px] sm:min-h-[400px] lg:min-h-[460px]">
-            <Globe 
-              observer={observer} 
-              iss={iss} 
-              satellites={satellites}
-              currentTime={activeTime}
-              selectedObjectId={selectedObject?.id || null}
-              onSelectCoordinates={(lat, lng) => setObserver({
-                name: `Calibrated Node (${lat.toFixed(2)}, ${lng.toFixed(2)})`,
-                latitude: lat,
-                longitude: lng,
-                elevationM: 100
-              })}
-              timeMultiplier={timeMultiplier}
-              onSelectObject={handleSelectObject}
-            />
-          </div>
-          <FunFactPanel object={selectedObject} savedLogs={savedLogs} onGenerateLog={handleAddNewLog} />
+        <div className="contents lg:flex lg:flex-col lg:gap-6">
+          <div className="order-1 lg:order-none"><ObjectPanel
+            planets={planets}
+            satellites={satellites}
+            iss={iss}
+            selectedObjectId={selectedObject?.id || null}
+            onSelectObject={handleSelectObject}
+            activeFilter={activeFilter}
+            setActiveFilter={setActiveFilter}
+          /></div>
+          <div className="order-3 lg:order-none"><FunFactPanel object={selectedObject} savedLogs={savedLogs} onGenerateLog={handleAddNewLog} /></div>
+          <div className="order-6 lg:order-none"><SearchBar onLocationChange={setObserver} currentObserver={observer} /></div>
         </div>
-
-        {/* Center: Cosmic Horizon Planisphere Map (Size: 4 cols) */}
-        <div className="md:col-span-1 lg:col-span-4 flex flex-col" id="center-column-deck">
-          <SkyView
+        <div className="contents lg:flex lg:flex-col lg:gap-6">
+          <div className="order-2 lg:order-none"><SkyView
             observer={observer}
             planets={planets}
             satellites={satellites}
@@ -734,138 +680,16 @@ export default function App() {
             bortleScale={bortleScale}
             setBortleScale={setBortleScale}
             timeMultiplier={timeMultiplier}
-          />
-        </div>
-
-        {/* Right Hand: Core telemetry info (Size: 4 cols) */}
-        <div className="md:col-span-2 lg:col-span-4 flex flex-col gap-4" id="right-column-deck">
-          <div className="flex-1 flex flex-col" id="swapped-right-content-frame">
-            <ObjectCard 
-              object={selectedObject} 
-              observer={observer}
-              onGenerateLog={handleAddNewLog}
-              savedLogs={savedLogs}
-              temperature={temperature}
-              humidity={humidity}
-              currentTime={activeTime}
-              bortleScale={bortleScale}
-            />
-          </div>
-          <AtmosphericSuitability bortleScale={bortleScale} temperature={temperature} humidity={humidity} />
-        </div>
-
-        {/* Secondary section: Bento grid holding Target lists (col 8) & Observation Hub (col 4) */}
-        <div className="md:col-span-2 lg:col-span-12 grid grid-cols-1 lg:grid-cols-12 gap-6" id="bottom-list-telescope-spectrum">
-          {/* Target List Catalog (8 columns) */}
-          <div className="lg:col-span-8 flex flex-col">
-            <ObjectPanel
-              planets={planets}
-              satellites={satellites}
-              iss={iss}
-              selectedObjectId={selectedObject?.id || null}
-              onSelectObject={handleSelectObject}
-              activeFilter={activeFilter}
-              setActiveFilter={setActiveFilter}
-            />
-          </div>
-
-          {/* Interactive Stargazing Command Deck (4 columns) */}
-          <div className="lg:col-span-4 flex flex-col bg-slate-950/40 border border-slate-800/60 rounded-xl p-5 shadow-2xl backdrop-blur-md" id="stargazing-quest-hub">
-            <div className="flex items-center justify-between border-b border-slate-900 pb-2 mb-3">
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-indigo-400 animate-pulse" />
-                <h2 className="text-sm font-bold uppercase tracking-widest text-slate-300 font-mono">Observation Command</h2>
-              </div>
-              <div className="text-xs text-emerald-400 font-mono font-bold uppercase tracking-wider bg-emerald-950/30 px-2 py-0.5 rounded border border-emerald-900/30 animate-pulse">
-                XP: {questScore}
-              </div>
-            </div>
-
-            <ObservationControlHub
-              currentQuestId={currentQuestId}
-              questCompleted={questCompleted}
-              onNextQuest={() => {
-                setQuestIndex((prev) => (prev + 1) % questList.length);
-                setQuestCompleted(false);
-              }}
-              questIndex={questIndex}
-              questList={questList}
-              setTimeOffsetHours={setTimeOffsetHours}
-              selectedObject={selectedObject}
-              handleAddNewLog={handleAddNewLog}
-              observer={observer}
-            />
-          </div>
+          /></div>
+          <div className="order-4 lg:order-none"><AtmosphericSuitability bortleScale={bortleScale} temperature={temperature} humidity={humidity} /></div>
         </div>
       </main>
 
-      {/* 4. Temporal Warp Slider (Time-Travel Control) */}
-      <div className="bg-slate-950 border-t border-slate-900/60 px-6 md:px-8 lg:px-12 py-4 select-none" id="temporal-warp-panel">
-        <div className="max-w-[1920px] mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded bg-indigo-500/10 border border-indigo-500/20 text-indigo-400">
-              <Compass className="w-5 h-5 animate-spin-slow" />
-            </div>
-            <div>
-              <span className="text-xs font-mono text-indigo-400 font-bold uppercase tracking-wider block">TEMPORAL WARP HARNESS</span>
-              <h3 className="text-sm font-mono font-extrabold text-slate-100 uppercase tracking-tight">Sky Shift: {timeOffsetHours === 0 ? "REAL-TIME" : `${timeOffsetHours > 0 ? '+' : ''}${timeOffsetHours.toFixed(1)} HOURS`}</h3>
-            </div>
-          </div>
 
-          <div className="flex-1 w-full max-w-2xl px-4 flex flex-col gap-1.5">
-            <div className="flex items-center justify-between text-xs font-mono text-slate-500 font-bold uppercase tracking-widest px-1">
-              <span>-12h (PAST)</span>
-              <span>-6h</span>
-              <span className={timeOffsetHours === 0 ? "text-emerald-400 font-bold" : "text-slate-500"}>NOW (0h)</span>
-              <span>+6h</span>
-              <span>+12h (FUTURE)</span>
-            </div>
-            <input
-              type="range"
-              min="-12"
-              max="12"
-              step="0.1"
-              value={timeOffsetHours}
-              onChange={(e) => setTimeOffsetHours(parseFloat(e.target.value))}
-              className="w-full h-1.5 bg-slate-900 rounded-lg appearance-none cursor-pointer accent-indigo-500 hover:accent-indigo-400 focus:outline-none border border-slate-800"
-              id="time-warp-slider"
-            />
-            <div className="flex items-center justify-between text-xs font-mono text-slate-500">
-              <span>{new Date(currentTime - 12 * 3600 * 1000).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
-              <span className={timeOffsetHours !== 0 ? "text-indigo-400 animate-pulse font-bold" : "text-emerald-400 font-bold"}>
-                TARGET VIEW TIME: {new Date(activeTime).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second: '2-digit'})}
-              </span>
-              <span>{new Date(currentTime + 12 * 3600 * 1000).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setTimeOffsetHours(0)}
-              disabled={timeOffsetHours === 0}
-              className={`px-3 py-1.5 rounded font-mono text-xs font-extrabold transition cursor-pointer border ${
-                timeOffsetHours === 0
-                  ? 'border-slate-900 bg-slate-950/20 text-slate-600 cursor-not-allowed'
-                  : 'border-emerald-500/30 bg-emerald-950/10 text-emerald-400 hover:bg-emerald-950/20 shadow-[0_0_8px_rgba(16,185,129,0.1)]'
-              }`}
-              title="Reset warp offset to live time"
-              id="reset-warp-btn"
-            >
-              RESET TO LIVE
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* 3. Footer credits */}
-      <footer className="h-12 bg-slate-950 border-t border-slate-800/50 px-6 md:px-8 lg:px-12 text-xs tracking-widest text-[#64748b] uppercase font-bold">
-        <div className="max-w-[1920px] mx-auto w-full h-full flex items-center justify-between">
-          <div>Observatory: {observer.name} Offset</div>
-          <div className="flex items-center gap-4">
-            <span>System Lat: {observer.latitude.toFixed(4)}° {observer.latitude >= 0 ? "N" : "S"}</span>
-            <span>System Lon: {observer.longitude.toFixed(4)}° {observer.longitude >= 0 ? "E" : "W"}</span>
-            <span className="text-indigo-400">Link Stable</span>
-          </div>
+      <footer className="px-4 md:px-8 py-5 border-t-2 border-line text-sm text-haze">
+        <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
+          <span>Observing from {observer.name}</span>
+          <span>© {new Date().getFullYear()} Zenith. <a href="/" className="underline decoration-2 underline-offset-4 hover:text-chalk">About</a></span>
         </div>
       </footer>
     </div>
