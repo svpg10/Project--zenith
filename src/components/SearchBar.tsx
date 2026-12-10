@@ -118,36 +118,56 @@ export default function SearchBar({ onLocationChange, currentObserver }: SearchB
   };
 
   return (
-    <div className="bg-slate-950/60 border border-slate-900 rounded-xl p-5 shadow-2xl h-full flex flex-col justify-between backdrop-blur-md font-sans" id="search-bar-panel">
+    <div className="@container p-5 flex flex-col gap-4" id="search-bar-panel">
       <div>
-        <div className="flex items-center gap-2 mb-4 border-b border-slate-900/60 pb-2">
-          <Compass className="w-5 h-5 text-indigo-400 animate-spin-slow" />
-          <h2 className="text-sm font-bold uppercase tracking-widest text-slate-400 font-mono">Observer Ground Station</h2>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-4 border-b border-slate-900/60 pb-2">
+          <div className="flex items-center gap-2">
+            <Compass className="w-5 h-5 text-indigo-400 animate-spin-slow" />
+            <h2 className="text-sm font-semibold text-slate-400 tabular-nums">Where you’re standing</h2>
+          </div>
+          {/* Simple City Search */}
+          <form onSubmit={handleSearch} className="relative flex-1 min-w-[220px]">
+            <input
+              type="text"
+              placeholder="Search coordinates (e.g. London, 45, -73)"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full bg-slate-950/80 border border-slate-800 rounded-full py-2 pl-3 pr-10 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-indigo-500/40 focus:ring-1 focus:ring-indigo-500/20 focus:shadow-[0_0_10px_rgba(79,157,255,0.1)] transition-colors tabular-nums"
+              id="station-search-input"
+            />
+            <button
+              type="submit"
+              className="absolute right-1.5 top-1 text-slate-500 hover:text-indigo-400 p-1 rounded transition"
+              id="station-search-btn"
+            >
+              <Search className="w-4 h-4" />
+            </button>
+          </form>
         </div>
 
         {/* Current Active Location Display */}
-        <div className="bg-slate-900/10 border border-indigo-500/10 rounded-xl p-4 mb-4 relative overflow-hidden shadow-[inset_0_1px_3px_rgba(99,102,241,0.05)] border-l-2 border-l-indigo-500/80" id="active-location-display">
+        <div className="bg-slate-900/10 border border-indigo-500/10 rounded-xl p-4 mb-4 relative overflow-hidden border-l-2 border-l-indigo-500/80" id="active-location-display">
           <div className="flex items-start gap-3">
-            <div className="rounded-full bg-indigo-500/10 p-2 mt-0.5 border border-indigo-500/20 shadow-[0_0_10px_rgba(99,102,241,0.15)]">
-              <MapPin className="w-4 h-4 text-indigo-400 animate-pulse" />
+            <div className="rounded-full bg-indigo-500/10 p-2 mt-0.5 border border-indigo-500/20 ">
+              <MapPin className="w-4 h-4 text-indigo-400 " />
             </div>
             <div className="flex-1">
-              <p className="text-slate-100 text-sm font-semibold tracking-wide leading-snug font-mono">{currentObserver.name}</p>
-              <div className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm font-mono text-slate-400">
-                <div className="flex justify-between border-b border-slate-900/40 pb-1">
+              <p className="text-slate-100 text-sm font-semibold leading-snug tabular-nums">{currentObserver.name}</p>
+              <div className="mt-2.5 grid grid-cols-2 @xl:grid-cols-4 gap-x-4 gap-y-1.5 text-sm tabular-nums text-slate-400">
+                <div className="flex justify-between border-b border-slate-900/40 pb-1 @xl:border-b-0 @xl:pb-0.5">
                   <span className="text-slate-500 font-semibold">LAT:</span>
-                  <span className="text-indigo-400 font-bold">{currentObserver.latitude >= 0 ? `${currentObserver.latitude.toFixed(4)}°N` : `${Math.abs(currentObserver.latitude).toFixed(4)}°S`}</span>
+                  <span className="text-indigo-400 font-semibold">{currentObserver.latitude >= 0 ? `${currentObserver.latitude.toFixed(4)}°N` : `${Math.abs(currentObserver.latitude).toFixed(4)}°S`}</span>
                 </div>
-                <div className="flex justify-between border-b border-slate-900/40 pb-1">
+                <div className="flex justify-between border-b border-slate-900/40 pb-1 @xl:border-b-0 @xl:pb-0.5">
                   <span className="text-slate-500 font-semibold">LNG:</span>
-                  <span className="text-indigo-400 font-bold">{currentObserver.longitude >= 0 ? `${currentObserver.longitude.toFixed(4)}°E` : `${Math.abs(currentObserver.longitude).toFixed(4)}°W`}</span>
+                  <span className="text-indigo-400 font-semibold">{currentObserver.longitude >= 0 ? `${currentObserver.longitude.toFixed(4)}°E` : `${Math.abs(currentObserver.longitude).toFixed(4)}°W`}</span>
                 </div>
                 <div className="flex justify-between pb-0.5">
-                  <span className="text-slate-500 font-semibold">ELEVATION:</span>
+                  <span className="text-slate-500 font-semibold">Elevation:</span>
                   <span className="text-slate-200 font-medium">{currentObserver.elevationM} m</span>
                 </div>
                 <div className="flex justify-between pb-0.5">
-                  <span className="text-slate-500 font-semibold">OBS ZONE:</span>
+                  <span className="text-slate-500 font-semibold">Obs zone:</span>
                   <span className="text-slate-200 font-medium">UTC {currentObserver.longitude >= 0 ? `+` : ``}{Math.round(currentObserver.longitude / 15)}</span>
                 </div>
               </div>
@@ -156,8 +176,8 @@ export default function SearchBar({ onLocationChange, currentObserver }: SearchB
         </div>
 
         {/* Station Presets Selector */}
-        <div className="mb-4">
-          <span className="text-xs font-bold text-slate-500 font-mono block mb-2 tracking-wider">FAMOUS OBSERVATORIES:</span>
+        <div>
+          <span className="text-xs font-semibold text-slate-500 tabular-nums block mb-2 ">Famous observatories</span>
           <div className="max-h-[84px] overflow-y-auto space-y-1 pr-1 border border-slate-900/60 bg-slate-950/40 p-1.5 rounded-lg custom-scrollbar">
             {PRESET_OBSERVATORIES.map((obs) => {
               const isActive = currentObserver.name === obs.name;
@@ -170,17 +190,17 @@ export default function SearchBar({ onLocationChange, currentObserver }: SearchB
                     setCustomLng(obs.longitude.toFixed(4));
                     setCustomName(obs.name);
                   }}
-                  className={`w-full text-left py-1.5 text-sm px-2.5 rounded transition-all flex items-center justify-between font-mono cursor-pointer border ${
-                    isActive 
-                      ? 'text-indigo-300 bg-indigo-500/10 border-indigo-500/25 font-bold shadow-[inset_0_1px_1px_rgba(99,102,241,0.05)]' 
-                      : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/40 border-transparent'
-                  }`}
+                  className={`w-full text-left py-1.5 text-sm px-2.5 rounded transition-colors flex items-center justify-between tabular-nums cursor-pointer border ${
+ isActive 
+ ? 'text-indigo-300 bg-indigo-500/10 border-indigo-500/25 font-semibold ' 
+ : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/40 border-transparent'
+ }`}
                   id={`preset-btn-${obs.name.split(',')[0].toLowerCase().replace(/\s+/g, '-')}`}
                 >
                   <div className="flex items-center gap-2">
                     <span className={`w-1.5 h-1.5 rounded-full ${
-                      isActive ? 'bg-indigo-400 shadow-[0_0_6px_#6366f1]' : 'bg-slate-800'
-                    }`} />
+ isActive ? 'bg-indigo-400 ' : 'bg-slate-800'
+ }`} />
                     <span>{obs.name.split(',')[0]}</span>
                   </div>
                   <span className={`text-xs ${isActive ? 'text-indigo-400' : 'text-slate-500'}`}>
@@ -193,33 +213,14 @@ export default function SearchBar({ onLocationChange, currentObserver }: SearchB
         </div>
       </div>
 
-      {/* Manual Coord adjustments / Free Form Search */}
-      <div className="space-y-4 border-t border-slate-800/60 pt-4">
-        {/* Simple City Search */}
-        <form onSubmit={handleSearch} className="relative">
-          <input
-            type="text"
-            placeholder="Search coordinates (e.g. London, 45, -73)"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-slate-950/80 border border-slate-800 rounded-full py-2 pl-3 pr-10 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-indigo-500/40 focus:ring-1 focus:ring-indigo-500/20 focus:shadow-[0_0_10px_rgba(99,102,241,0.1)] transition-all font-mono"
-            id="station-search-input"
-          />
-          <button
-            type="submit"
-            className="absolute right-1.5 top-1 text-slate-500 hover:text-indigo-400 p-1 rounded transition"
-            id="station-search-btn"
-          >
-            <Search className="w-4 h-4" />
-          </button>
-        </form>
-
+      {/* Manual Coord adjustments */}
+      <div className="border-t border-slate-800/60 pt-3">
         {/* Fine Coordinate Adjustment */}
         <div>
-          <span className="text-xs font-bold text-slate-500 font-mono block mb-2 tracking-wider">MANUAL POSITION GRID:</span>
-          <form onSubmit={handleCustomApply} className="grid grid-cols-2 gap-2">
+          <span className="text-xs font-semibold text-slate-500 tabular-nums block mb-2 ">Enter coordinates</span>
+          <form onSubmit={handleCustomApply} className="grid grid-cols-2 sm:grid-cols-[1fr_1fr_auto] items-end gap-2">
             <div>
-              <label className="text-xs text-slate-500 font-mono block mb-1 uppercase font-bold">LATITUDE (-90 : 90)</label>
+              <label className="text-xs text-slate-500 tabular-nums block mb-1 font-semibold">Latitude (-90 : 90)</label>
               <input
                 type="number"
                 step="any"
@@ -227,12 +228,12 @@ export default function SearchBar({ onLocationChange, currentObserver }: SearchB
                 max="90"
                 value={customLat}
                 onChange={(e) => setCustomLat(e.target.value)}
-                className="w-full bg-slate-950/80 border border-slate-800 rounded px-2.5 py-1.5 text-sm font-mono text-slate-300 focus:outline-none focus:border-indigo-500/40 focus:ring-1 focus:ring-indigo-500/20 transition-all"
+                className="w-full bg-slate-950/80 border border-slate-800 rounded px-2.5 py-1.5 text-sm tabular-nums text-slate-300 focus:outline-none focus:border-indigo-500/40 focus:ring-1 focus:ring-indigo-500/20 transition-colors"
                 id="custom-lat-input"
               />
             </div>
             <div>
-              <label className="text-xs text-slate-500 font-mono block mb-1 uppercase font-bold">LONGITUDE (-180 : 180)</label>
+              <label className="text-xs text-slate-500 tabular-nums block mb-1 font-semibold">Longitude (-180 : 180)</label>
               <input
                 type="number"
                 step="any"
@@ -240,18 +241,18 @@ export default function SearchBar({ onLocationChange, currentObserver }: SearchB
                 max="180"
                 value={customLng}
                 onChange={(e) => setCustomLng(e.target.value)}
-                className="w-full bg-slate-950/80 border border-slate-800 rounded px-2.5 py-1.5 text-sm font-mono text-slate-300 focus:outline-none focus:border-indigo-500/40 focus:ring-1 focus:ring-indigo-500/20 transition-all"
+                className="w-full bg-slate-950/80 border border-slate-800 rounded px-2.5 py-1.5 text-sm tabular-nums text-slate-300 focus:outline-none focus:border-indigo-500/40 focus:ring-1 focus:ring-indigo-500/20 transition-colors"
                 id="custom-lng-input"
               />
             </div>
-            <div className="col-span-2">
+            <div className="col-span-2 sm:col-span-1">
               <button
                 type="submit"
-                className="w-full mt-1 bg-indigo-950/40 border border-indigo-500/20 hover:border-indigo-500/50 hover:bg-indigo-600/20 text-indigo-300 hover:text-indigo-100 font-mono text-sm py-2 rounded-lg transition-all flex items-center justify-center gap-1.5 font-bold uppercase tracking-wider shadow-[0_0_8px_rgba(99,102,241,0.05)] cursor-pointer"
+                className="w-full px-4 whitespace-nowrap bg-indigo-950/40 border border-indigo-500/20 hover:border-indigo-500/50 hover:bg-indigo-600/20 text-indigo-300 hover:text-indigo-100 tabular-nums text-sm py-2 rounded-lg transition-colors flex items-center justify-center gap-1.5 font-semibold cursor-pointer"
                 id="apply-coordinates-btn"
               >
                 <Navigation className="w-3.5 h-3.5" />
-                <span>Calibrate Ground Station</span>
+                <span>Set location</span>
               </button>
             </div>
           </form>
