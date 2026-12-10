@@ -122,7 +122,7 @@ export const DEFAULT_STAR_CATALOG: StarCatalog = {
       abbreviation: "Cas",
       brightestStar: "Schedar",
       description: "The vanity Queen of the polar circle, outlining an astronomical 'W' segment of cosmic dust and rich nebulae bands.",
-      color: "#818cf8",
+      color: "#9fd0ff",
       connections: [
         ["segin", "ruchbah"],
         ["ruchbah", "gammacas"],
@@ -150,7 +150,7 @@ export const DEFAULT_STAR_CATALOG: StarCatalog = {
       abbreviation: "Leo",
       brightestStar: "Regulus",
       description: "The majestic celestial Lion celestial house, anchoring the spring sky with its distinct sickle-patterned head alignment.",
-      color: "#a855f7",
+      color: "#7cc4ff",
       connections: [
         ["regulus", "algieba"],
         ["algieba", "zosma"],
