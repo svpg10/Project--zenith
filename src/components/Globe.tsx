@@ -89,7 +89,7 @@ const createCustomIcon = (htmlContent: string, className: string, size: [number,
 const observerIcon = createCustomIcon(`
   <div class="relative flex items-center justify-center">
     <span class="animate-ping absolute inline-flex h-8 w-8 rounded-full bg-indigo-400 opacity-25"></span>
-    <span class="relative inline-flex rounded-full h-4 w-4 bg-indigo-500 border-2 border-white shadow-[0_0_12px_rgba(99,102,241,0.7)]"></span>
+    <span class="relative inline-flex rounded-full h-4 w-4 bg-indigo-500 border-2 border-white shadow-[0_0_12px_rgba(79,157,255,0.7)]"></span>
   </div>
 `, 'custom-observer-pin', [32, 32]);
 
@@ -285,7 +285,8 @@ function MapViewController({ flyToCoords, timeMultiplier, cameraLocked, cameraLo
 function CenterTracker({ setViewCenter, onUserInteraction, programmaticFlyRef }: { setViewCenter: (center: [number, number]) => void; onUserInteraction: () => void; programmaticFlyRef: React.MutableRefObject<boolean> }) {
   const map = useMap();
   useMapEvents({
-    move() {
+    moveend() {
+      // perf: moveend, not move; the camera loop moves the map every frame
       const center = map.getCenter();
       setViewCenter([center.lat, center.lng]);
     },
@@ -519,27 +520,27 @@ export default function Globe({ observer, iss, satellites, onSelectCoordinates, 
   };
 
   return (
-    <div className="bg-slate-950/40 border border-slate-800/60 rounded-xl p-5 shadow-2xl h-full flex flex-col justify-between backdrop-blur-md" id="earth-globe-panel">
+    <div className="bg-slate-950/40 border border-slate-800/60 rounded-xl p-5 shadow-2xl h-full flex flex-col justify-between " id="earth-globe-panel">
       {/* Panel Header */}
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 mb-4 border-b border-slate-900 pb-2.5">
         <div className="flex items-center gap-2">
           <GlobeIcon className="w-5 h-5 text-indigo-400 shrink-0" />
-          <h2 className="text-sm font-bold uppercase tracking-widest text-slate-300 font-serif">Geocentric Tracker</h2>
+          <h2 className="text-sm font-semibold text-slate-300 font-serif">Satellite globe</h2>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {/* Map Theme Toggle */}
           <button
             onClick={() => setMapTheme(mapTheme === 'dark' ? 'satellite' : 'dark')}
-            className={`p-1 px-2.5 rounded-lg border text-xs font-mono transition flex items-center gap-1 cursor-pointer ${
-              mapTheme === 'satellite'
-                ? 'border-emerald-500/30 bg-emerald-950/15 text-emerald-400 hover:text-emerald-300'
-                : 'border-slate-800 bg-slate-900/60 text-slate-400 hover:text-white hover:border-slate-700'
-            }`}
+            className={`p-1 px-2.5 rounded-lg border text-xs tabular-nums transition flex items-center gap-1 cursor-pointer ${
+ mapTheme === 'satellite'
+ ? 'border-emerald-500/30 bg-emerald-950/15 text-emerald-400 hover:text-emerald-300'
+ : 'border-slate-800 bg-slate-900/60 text-slate-400 hover:text-white hover:border-slate-700'
+ }`}
             title="Switch Map theme (Tactical Dark / Satellite Imagery)"
             id="map-theme-toggle-btn"
           >
-            <GlobeIcon className={`w-2.5 h-2.5 ${mapTheme === 'satellite' ? 'text-emerald-400 animate-pulse' : 'text-indigo-400'}`} />
-            <span>{mapTheme === 'dark' ? 'DARK MAP' : 'SATELLITE'}</span>
+            <GlobeIcon className={`w-2.5 h-2.5 ${mapTheme === 'satellite' ? 'text-emerald-400 ' : 'text-indigo-400'}`} />
+            <span>{mapTheme === 'dark' ? 'Dark map' : 'Satellite'}</span>
           </button>
 
           {/* Camera Lock Toggle */}
@@ -567,41 +568,41 @@ export default function Globe({ observer, iss, satellites, onSelectCoordinates, 
                 }
               }
             }}
-            className={`p-1 px-2.5 rounded-lg border text-xs font-mono transition flex items-center gap-1 cursor-pointer ${
-              cameraLocked
-                ? 'border-indigo-500/40 bg-indigo-500/10 text-indigo-300 shadow-[0_0_8px_rgba(99,102,241,0.15)] font-bold'
-                : 'border-slate-800 bg-slate-900/60 text-slate-400 hover:text-white hover:border-slate-700'
-            }`}
+            className={`p-1 px-2.5 rounded-lg border text-xs tabular-nums transition flex items-center gap-1 cursor-pointer ${
+ cameraLocked
+ ? 'border-indigo-500/40 bg-indigo-500/10 text-indigo-300 font-semibold'
+ : 'border-slate-800 bg-slate-900/60 text-slate-400 hover:text-white hover:border-slate-700'
+ }`}
             title={cameraLocked ? "Camera locked on active target (Manual map drag/zoom will unlock)" : "Camera tracking unlocked (Free Cam)"}
             id="camera-lock-toggle-btn"
           >
             {cameraLocked ? (
-              <Lock className="w-2.5 h-2.5 text-indigo-400 animate-pulse" />
+              <Lock className="w-2.5 h-2.5 text-indigo-400 " />
             ) : (
               <Unlock className="w-2.5 h-2.5 text-slate-500" />
             )}
-            <span>{cameraLocked ? 'TRACKING' : 'FREE CAM'}</span>
+            <span>{cameraLocked ? 'Tracking' : 'Free camera'}</span>
           </button>
 
           <div className="h-3 w-[1px] bg-slate-800 hidden xl:block" />
 
           <button
             onClick={handleFocusStation}
-            className="p-1 px-2.5 rounded-lg border border-slate-800 bg-slate-900/60 text-xs text-slate-400 hover:text-white transition flex items-center gap-1 font-mono hover:border-indigo-500/50 cursor-pointer"
+            className="p-1 px-2.5 rounded-lg border border-slate-800 bg-slate-900/60 text-xs text-slate-400 hover:text-white transition flex items-center gap-1 tabular-nums hover:border-indigo-500/50 cursor-pointer"
             title="Focus map on Station observer location"
             id="snap-focus-btn"
           >
             <MapIcon className="w-2.5 h-2.5 text-indigo-400" />
-            <span>STATION</span>
+            <span>Station</span>
           </button>
           <button
             onClick={handleFocusLiveLocation}
-            className="p-1 px-2.5 rounded-lg border border-slate-800 bg-slate-900/60 text-xs text-slate-400 hover:text-white transition flex items-center gap-1 font-mono hover:border-indigo-500/50 cursor-pointer"
+            className="p-1 px-2.5 rounded-lg border border-slate-800 bg-slate-900/60 text-xs text-slate-400 hover:text-white transition flex items-center gap-1 tabular-nums hover:border-indigo-500/50 cursor-pointer"
             title="Acquire and focus map on your live browser location"
             id="snap-live-loc-btn"
           >
             <Compass className="w-2.5 h-2.5 text-emerald-400" />
-            <span>LIVE LOC</span>
+            <span>Live loc</span>
           </button>
         </div>
       </div>
@@ -623,7 +624,7 @@ export default function Globe({ observer, iss, satellites, onSelectCoordinates, 
               }
               /* Custom styled Leaflet zoom buttons for elite glassmorphism */
               .leaflet-bar {
-                border: 1px solid rgba(99, 102, 241, 0.2) !important;
+                border: 1px solid rgba(79,157,255, 0.2) !important;
                 box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6) !important;
                 border-radius: 8px !important;
                 overflow: hidden;
@@ -632,26 +633,26 @@ export default function Globe({ observer, iss, satellites, onSelectCoordinates, 
               .leaflet-bar a {
                 background-color: rgba(15, 23, 42, 0.85) !important;
                 color: #94a3b8 !important;
-                border-bottom: 1px solid rgba(99, 102, 241, 0.1) !important;
+                border-bottom: 1px solid rgba(79,157,255, 0.1) !important;
                 transition: all 0.2s ease;
               }
               .leaflet-bar a:hover {
-                background-color: rgba(99, 102, 241, 0.3) !important;
+                background-color: rgba(79,157,255, 0.3) !important;
                 color: #ffffff !important;
               }
               /* Custom styled Leaflet popups for premium dark theme contrast */
               .leaflet-popup-content-wrapper {
                 background: rgba(15, 23, 42, 0.95) !important;
                 color: #f1f5f9 !important;
-                border: 1px solid rgba(99, 102, 241, 0.25) !important;
+                border: 1px solid rgba(79,157,255, 0.25) !important;
                 box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.7), 0 8px 10px -6px rgba(0, 0, 0, 0.7) !important;
                 border-radius: 10px !important;
                 backdrop-filter: blur(8px);
               }
               .leaflet-popup-tip {
                 background: rgba(15, 23, 42, 0.95) !important;
-                border-left: 1px solid rgba(99, 102, 241, 0.25) !important;
-                border-bottom: 1px solid rgba(99, 102, 241, 0.25) !important;
+                border-left: 1px solid rgba(79,157,255, 0.25) !important;
+                border-bottom: 1px solid rgba(79,157,255, 0.25) !important;
                 box-shadow: none !important;
               }
               .leaflet-popup-close-button {
@@ -822,10 +823,10 @@ export default function Globe({ observer, iss, satellites, onSelectCoordinates, 
               {observer && typeof observer.latitude === 'number' && typeof observer.longitude === 'number' && !isNaN(observer.latitude) && !isNaN(observer.longitude) && (
                 <Marker position={[observer.latitude, observer.longitude]} icon={observerIcon}>
                   <Popup className="custom-leaflet-popup">
-                    <div className="p-1 text-slate-100 font-mono text-xs">
-                      <p className="font-bold border-b border-slate-800 pb-1 text-indigo-400">ACTIVE OBS STATION</p>
+                    <div className="p-1 text-slate-100 tabular-nums text-xs">
+                      <p className="font-semibold border-b border-slate-800 pb-1 text-indigo-400">Active obs station</p>
                       <p className="mt-1 font-sans">{observer.name}</p>
-                      <p className="mt-1 font-bold">LAT: {observer.latitude.toFixed(4)}°</p>
+                      <p className="mt-1 font-semibold">LAT: {observer.latitude.toFixed(4)}°</p>
                       <p>LNG: {observer.longitude.toFixed(4)}°</p>
                     </div>
                   </Popup>
@@ -854,8 +855,8 @@ export default function Globe({ observer, iss, satellites, onSelectCoordinates, 
                           }}
                         >
                           <Popup>
-                            <div className="p-1 text-slate-100 font-mono text-xs">
-                              <p className="font-bold border-b border-red-900 pb-1 text-red-100 uppercase">ISS (SPACE STATION)</p>
+                            <div className="p-1 text-slate-100 tabular-nums text-xs">
+                              <p className="font-semibold border-b border-red-900 pb-1 text-red-100 ">ISS (space station)</p>
                               <p className="mt-1 font-sans">{iss.description}</p>
                               <p className="mt-1">LAT: {pos[0].toFixed(4)}°</p>
                               <p>LNG: {pos[1].toFixed(4)}°</p>
@@ -905,8 +906,8 @@ export default function Globe({ observer, iss, satellites, onSelectCoordinates, 
                         }}
                       >
                         <Popup>
-                          <div className="p-1 text-slate-100 font-mono text-xs">
-                            <p className="font-bold border-b border-slate-800 pb-1 text-emerald-400 uppercase">{sat.name}</p>
+                          <div className="p-1 text-slate-100 tabular-nums text-xs">
+                            <p className="font-semibold border-b border-slate-800 pb-1 text-emerald-400 ">{sat.name}</p>
                             <p className="mt-1 font-sans">{sat.description}</p>
                             <p className="mt-1">LAT: {lat.toFixed(4)}°</p>
                             <p>LNG: {lng.toFixed(4)}°</p>
@@ -934,17 +935,17 @@ export default function Globe({ observer, iss, satellites, onSelectCoordinates, 
             </MapContainer>
             
             {/* Helper overlay showing instructions */}
-            <div className="absolute bottom-2 left-2 z-[1000] text-xs font-mono text-slate-400 bg-slate-950/80 px-2 py-1 rounded-md border border-slate-800/80 pointer-events-none uppercase">
-              Click map area to relocate Ground Station
+            <div className="absolute bottom-2 left-2 z-[1000] text-xs tabular-nums text-slate-400 bg-slate-950/80 px-2 py-1 rounded-md border border-slate-800/80 pointer-events-none ">
+              Click the map to stand somewhere else
             </div>
           </div>
       </div>
 
       {/* Grid Coordinates Footer Info */}
-      <div className="bg-slate-900/40 border border-slate-850 rounded-xl p-2 px-3 flex items-center justify-between text-sm font-mono text-slate-400 mt-2">
+      <div className="bg-slate-900/40 border border-slate-850 rounded-xl p-2 px-3 flex items-center justify-between text-sm tabular-nums text-slate-400 mt-2">
         <div className="flex items-center gap-1">
           <Compass className="w-3.5 h-3.5 text-slate-500" />
-          <span>VIEWPORT CENTRE:</span>
+          <span>Map centre</span>
         </div>
         <div className="space-x-3 text-right">
           <span>LAT: <strong className="text-slate-200">{viewCenter[0] >= 0 ? `${viewCenter[0].toFixed(1)}°N` : `${Math.abs(viewCenter[0]).toFixed(1)}°S`}</strong></span>
