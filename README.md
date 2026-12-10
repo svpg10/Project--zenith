@@ -1,338 +1,114 @@
-# 🌌 ZENITH — The Celestial Eye
+# Zenith
 
-> **Real-time Satellite & Celestial Object Tracking Observatory**
-> A full-stack astronomical dashboard combining SGP4 orbital propagation, polar radar visualization, interactive globe tracking, and AI-powered observation logs — built with React, TypeScript, and Node.js.
+**See what is over your head right now: the space station, satellites, planets and bright stars, from anywhere on Earth.**
 
----
+Zenith puts a live 3D Earth in your browser with the International Space Station on it, works out what is above your horizon at this minute, and tells you whether tonight is worth going outside for. Pick a spot on the globe and the sky chart, the passes and the seeing forecast all follow you there.
 
-<p align="center">
-  <img src="https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React" />
-  <img src="https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite" />
-  <img src="https://img.shields.io/badge/Tailwind_CSS_4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="Tailwind CSS" />
-  <img src="https://img.shields.io/badge/Leaflet-199900?style=for-the-badge&logo=leaflet&logoColor=white" alt="Leaflet" />
-  <img src="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=node.js&logoColor=white" alt="Node.js" />
-  <img src="https://img.shields.io/badge/Express-000000?style=for-the-badge&logo=express&logoColor=white" alt="Express" />
-</p>
+> **Only the ISS position is live.** The other satellites move along modelled orbits, and the ISS itself is propagated from fixed orbital elements that drift over time. Use Zenith to learn the sky, not to point a telescope at a satellite.
 
----
+## Contents
 
-## 📋 Table of Contents
+- [Why it exists](#why-it-exists)
+- [What you can do](#what-you-can-do)
+- [Quick start](#quick-start)
+- [How the sky stays accurate](#how-the-sky-stays-accurate)
+- [Project structure](#project-structure)
+- [Status and limits](#status-and-limits)
+- [Contributing](#contributing)
 
-- [Features](#-features)
-- [Dashboard Architecture](#-dashboard-architecture)
-- [Data Pipeline](#-data-pipeline)
-- [Tech Stack & Dependencies](#-tech-stack--dependencies)
-- [API Keys Required](#-api-keys-required)
-- [Setup & Installation](#-setup--installation)
-- [Project Structure](#-project-structure)
-- [API Endpoints](#-api-endpoints)
-- [How It Works](#-how-it-works)
-- [Design Standards](#-design-standards)
+## Why it exists
 
----
+Most sky apps either show a flat star map or a wall of orbital numbers. Zenith starts from the question people actually ask when they look up, *what is that, and can I see it tonight?*, and answers it on a globe you can spin, with plain words instead of jargon.
 
-## ✨ Features
+## What you can do
 
-### Core Tracking
-- **🛰️ Real-time ISS Tracking** — Live latitude/longitude/altitude via SGP4 orbital propagation using actual CelesTrak TLE data
-- **📡 Multi-Satellite Monitoring** — Track Hubble, Tiangong, Aryabhata, Chandrayaan, Starlink, and more from a curated satellite catalog
-- **🌍 Interactive Globe Map** — Leaflet-based dual-mode map (Dark tactical / Satellite imagery) with smooth 60fps camera tracking via `requestAnimationFrame`
-- **🔭 Polar Planisphere Radar** — Canvas-rendered planisphere showing objects projected from your observer position with a rotating radar sweep
+| Part | What it answers |
+|---|---|
+| Landing page | Where the ISS is right now, on an evenly lit 3D Earth you can drag |
+| 3D globe | The selected object and its orbit; click the Earth to stand anywhere |
+| Sunlight on/off | Real day and night with city lights, or the whole Earth evenly lit |
+| Time travel | The sky up to 12 hours back or ahead, plus pause, 10× and warp speeds |
+| Selected object | Bearing, elevation, ground track, speed, passes and facts for what you follow |
+| Everything in the sky | Every planet, constellation and satellite, with its altitude and bearing |
+| Sky chart | A planisphere of your sky, with light-pollution (Bortle) and display controls |
+| About this object | A short summary from Wikipedia, with the key facts first |
+| Tonight's seeing | Seeing, limiting magnitude and twinkle, from live temperature and humidity |
+| Where you're standing | Search by coordinates, use your location or jump to a famous observatory |
+| Night vision | Turns the screen red to keep your eyes adjusted to the dark |
 
-### Celestial Objects
-- **🪐 Planet Positions** — Real-time Right Ascension, Declination, Alt/Az for Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune using `astronomy-engine`
-- **🌙 Moon & Sun Tracking** — Phase calculations, illumination percentage, and horizon coordinates
-- **⭐ Star Catalog** — 50+ brightest stars (Sirius, Canopus, Vega, etc.) with proper RA/Dec coordinates
-- **✨ Constellation Overlay** — Toggle IAU constellation boundaries on the radar (Orion, Ursa Major, Scorpius, etc.)
+## Quick start
 
-### Observatory Tools
-- **🌡️ Atmospheric Suitability** — Seeing conditions (arcsec), scintillation index, Bortle scale, temperature & humidity from live weather
-- **🧪 Spectroscopic Analyzer** — Chemical composition display with Fraunhofer absorption lines for each target
-- **⏱️ Temporal Warp** — Time multiplier (1x → 300x) for fast-forwarding orbital trajectories
-- **📝 AI Observation Logs** — Gemini-powered intelligent observation notes generated per object
-- **🔊 Audio Synthesizer** — Web Audio API synthesizer for target lock pings, sweep sounds, and alerts
-- **🌒 Night Vision Mode** — Red-shift CSS filter to protect dark adaptation
-
-### UX
-- **📍 Auto Geolocation** — Automatically acquires your browser location on load to set observer coordinates
-- **🔒 Camera Lock / Free Cam** — Toggle between auto-tracking a satellite and free manual map navigation
-- **🎯 Cross-Panel Selection Sync** — Click a satellite on the radar, globe, or panel — all views sync instantly
-- **🏔️ Observatory Presets** — Quick-select from Mauna Kea, Paranal, Arecibo, and other world observatories
-
----
-
-## 🛰️ Dashboard Architecture
-
-| Panel | Location | Description |
-| :--- | :---: | :--- |
-| **📡 Polar Planisphere** | Center | Rotating circular radar — zenith at center, horizon at edge. 10° azimuth/elevation grid, neon sweep, constellation overlays. |
-| **🗺️ Geocentric Globe** | Left | Leaflet map with live ground tracks, orbital path polylines, ISS/satellite markers, observer station pin. |
-| **🔭 Target Console** | Right | Detailed object card — spectrum analyzer, transit schedule, orbital parameters, physical specifications. |
-| **🌡️ Atmospheric Panel** | Right | Seeing/scintillation calculations, Bortle scale, weather-derived sky quality. |
-| **📝 Intel Logs** | Left | AI-generated observation notes, saved log history, fun facts per object. |
-| **⏱️ Time Controls** | Bottom | Warp speed slider, sidereal clock, UTC/local time display. |
-| **🔍 Search & Config** | Top | Observatory presets, manual lat/lng entry, city search, live location. |
-
----
-
-## 📡 Data Pipeline
-
-```mermaid
-graph TD
-    A[CelesTrak TLEs] -->|Two-Line Elements| B(Express Server)
-    D[astronomy-engine] -->|Planet RA/Dec/Alt/Az| B
-    W[Open-Meteo API] -->|Weather Data| B
-    G[Google Gemini AI] -->|Observation Logs| B
-    B -->|JSON API| C{React Client State}
-    L[Browser Geolocation] -->|Observer Lat/Lng| C
-    C -->|SGP4 Local Fallback| C
-    C -->|Computed Alt/Az| F[Globe Map]
-    C -->|Polar Projection| R[Radar Planisphere]
-    C -->|Object Details| P[Target Console]
-```
-
-> **Dual-mode telemetry:** The app polls the Express backend every ~5 seconds for fresh data. If the server is unreachable, a client-side SGP4 fallback (`satellite.js`) computes positions locally using embedded TLE data — ensuring the dashboard never goes dark.
-
----
-
-## 🔧 Tech Stack & Dependencies
-
-### Frontend
-
-| Package | Version | Purpose |
-| :--- | :---: | :--- |
-| `react` | ^19.0.1 | UI framework |
-| `react-dom` | ^19.0.1 | DOM rendering |
-| `typescript` | ~5.8.2 | Type safety |
-| `vite` | ^6.2.3 | Dev server & bundler |
-| `tailwindcss` | ^4.1.14 | Utility-first CSS |
-| `leaflet` | ^1.9.4 | Interactive map |
-| `react-leaflet` | ^5.0.0 | React bindings for Leaflet |
-| `lucide-react` | ^0.546.0 | Icon library |
-| `motion` | ^12.23.24 | Animations |
-| `satellite.js` | ^4.1.4 | SGP4/SDP4 orbital propagation |
-
-### Backend
-
-| Package | Version | Purpose |
-| :--- | :---: | :--- |
-| `express` | ^4.21.2 | HTTP server & API routes |
-| `@google/genai` | ^2.4.0 | Gemini AI for observation logs |
-| `astronomy-engine` | ^2.1.19 | High-precision planetary calculations |
-| `dotenv` | ^17.2.3 | Environment variable loading |
-| `tsx` | ^4.21.0 | TypeScript execution (dev) |
-| `esbuild` | ^0.25.0 | Server bundling (production) |
-
----
-
-## 🔑 API Keys Required
-
-The application uses the following external services. Create a `.env` file in the project root:
-
-```env
-# Required for AI-powered observation logs
-GEMINI_API_KEY=your_google_gemini_api_key
-
-# Optional: separate key for Zenith-specific AI features (falls back to GEMINI_API_KEY)
-ZENITH_API_KEY=your_zenith_api_key
-
-# Server port (default: 3000)
-PORT=3000
-```
-
-### How to get the keys
-
-| Key | Source | Required? | What it powers |
-| :--- | :--- | :---: | :--- |
-| `GEMINI_API_KEY` | [Google AI Studio](https://aistudio.google.com/apikey) | **Recommended** | AI observation log generation via `/api/intel` and `/api/zenith/observe` |
-| `ZENITH_API_KEY` | Same as above (or a separate key) | Optional | Falls back to `GEMINI_API_KEY` if not set |
-
-> **Note:** The app works fully without any API keys — satellite tracking, orbital calculations, planet positions, weather data, and the full radar/globe UI all function without Gemini. Only the AI-generated observation notes require a key.
-
-### Free APIs (no key needed)
-
-| Service | URL | What it provides |
-| :--- | :--- | :--- |
-| **Open-Meteo** | `api.open-meteo.com` | Temperature, humidity, cloud cover, weather codes |
-| **CelesTrak** | `celestrak.org` | TLE orbital elements for satellites |
-| **ArcGIS / CartoDB** | Tile servers | Map imagery tiles |
-
----
-
-## 🛠️ Setup & Installation
-
-### Prerequisites
-
-- **Node.js** `v18` or higher
-- **npm** (comes with Node.js)
-- A modern browser with WebGL support (Chrome, Firefox, Edge, Safari)
-
-### Quick Start
+Needs Node.js 20 or newer.
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/reshmanth-sai/Project-Zenith.git
-cd Project-Zenith
-
-# 2. Install dependencies
+git clone https://github.com/svpg10/Project--zenith.git
+cd Project--zenith
 npm install
-
-# 3. Create environment file
-cp .env.example .env
-# Edit .env and add your GEMINI_API_KEY (optional but recommended)
-
-# 4. Start development server
-npm run dev
+cp .env.example .env    # optional: add a Wikipedia contact and API keys
+npm run dev             # open http://localhost:3000
 ```
 
-The app will be available at **[http://localhost:3000](http://localhost:3000)**
+Set `PORT` to run on another port, for example `PORT=4321 npm run dev`.
 
-### Available Scripts
+Other commands:
 
-| Command | Description |
-| :--- | :--- |
-| `npm run dev` | Start development server (Express + Vite HMR) |
-| `npm run build` | Production build (Vite client + esbuild server) |
-| `npm run start` | Start production server from `/dist` |
-| `npm run preview` | Alias for `npm run start` |
-| `npm run lint` | TypeScript type checking (`tsc --noEmit`) |
-| `npm run clean` | Remove build artifacts |
+| Command | What it does |
+|---|---|
+| `npm run lint` | Type-checks the project with `tsc --noEmit` |
+| `npm run build` | Builds the site into `dist/` and bundles the server to `dist/server.cjs` |
+| `npm start` | Runs the built server |
 
-### Production Deployment
+Settings in `.env` (all optional):
 
-```bash
-# Build optimized bundles
-npm run build
+| Variable | Used for |
+|---|---|
+| `WIKI_CONTACT` | A contact Wikipedia asks API clients to send in the User-Agent |
+| `OPENWEATHER_API_KEY` | OpenWeatherMap; without it Zenith uses the free Open-Meteo API |
+| `GEMINI_API_KEY` | AI observation notes; the app works without it |
+| `PORT` | Server port, default 3000 |
 
-# Start production server
-npm run start
-# or
-node dist/server.cjs
-```
+## How the sky stays accurate
 
-The production build outputs:
-- `dist/index.html` — Entry HTML
-- `dist/assets/index-*.css` — Compiled CSS (~84 KB)
-- `dist/assets/index-*.js` — Compiled JS (~738 KB, ~234 KB gzipped)
-- `dist/server.cjs` — Bundled Express server (~32 KB)
+- Planet, Sun and Moon positions, rise and set times come from [astronomy-engine](https://github.com/cosinekitty/astronomy).
+- The ISS is propagated with SGP4 through [satellite.js](https://github.com/shashwatak/satellite-js).
+- The day and night line on the globe uses the real subsolar point for the current time, checked against astronomy-engine.
+- Weather for the seeing forecast comes from [Open-Meteo](https://open-meteo.com) unless an OpenWeatherMap key is set.
+- Object summaries come from the Wikipedia REST API; when it has nothing, Zenith shows its own built-in facts.
+- Earth imagery is NASA Blue Marble and Black Marble, with terrain and water maps from the [three-globe](https://github.com/vasturiano/three-globe) examples.
 
----
-
-## 📂 Project Structure
+## Project structure
 
 ```
-Project-Zenith/
-├── server.ts                          # Express backend (API routes, Gemini AI, astronomy-engine)
-├── package.json                       # Dependencies & scripts
-├── vite.config.ts                     # Vite bundler configuration
-├── tsconfig.json                      # TypeScript configuration
-├── .env                               # Environment variables (API keys)
-│
-├── src/
-│   ├── App.tsx                        # Main application — state management, telemetry loop
-│   ├── main.tsx                       # React entry point
-│   ├── index.css                      # Global styles, animations, night vision
-│   ├── types.ts                       # TypeScript interfaces (CelestialObject, Observer, etc.)
-│   │
-│   ├── components/
-│   │   ├── Globe.tsx                  # Leaflet map — satellite markers, orbital paths, camera tracking
-│   │   ├── SkyView.tsx                # Canvas polar planisphere — radar sweep, star/planet plotting
-│   │   ├── ObjectPanel.tsx            # Sidebar — satellite/planet list, search, filter tabs
-│   │   ├── ObjectCard.tsx             # Detail card — spectrum analyzer, transit times, specs
-│   │   ├── SearchBar.tsx              # Observatory presets, coordinate input, city search
-│   │   ├── AtmosphericSuitability.tsx # Seeing, scintillation, Bortle scale display
-│   │   ├── FunFactPanel.tsx           # AI observation logs, saved entries
-│   │   └── ObservationControlHub.tsx  # Quest challenges, live events panel
-│   │
-│   ├── context/
-│   │   └── ObserverContext.tsx         # Global observer location state (auto-geolocation)
-│   │
-│   └── lib/
-│       ├── satellite.ts               # SGP4 propagation, ISS TLE, path generation
-│       ├── astronomy.ts               # Coordinate transforms (RA/Dec → Alt/Az)
-│       ├── starCatalog.ts             # 50+ star database with RA/Dec/magnitude
-│       └── synth.ts                   # Web Audio API sound synthesizer
-│
-└── dist/                              # Production build output
+server.ts                Express server: API routes plus Vite in development
+api/                     Serverless versions of the intel and weather routes
+lib/                     Server-side astronomy and satellite maths
+public/textures/         Earth day, night, terrain and water maps
+src/
+  main.tsx               Routing: landing page at /, the sky map at /app
+  Landing.tsx            Landing page with the live 3D Earth
+  App.tsx                The sky map: globe stage, panels and clock
+  components/
+    Globe3D.tsx          three.js Earth, stars, selected orbit, sunlight switch
+    SkyView.tsx          Planisphere sky chart
+    ObjectCard.tsx       Details for the selected object
+    ObjectPanel.tsx      Everything in the sky
+    FunFactPanel.tsx     About this object
+    AtmosphericSuitability.tsx   Tonight's seeing
+    SearchBar.tsx        Where you're standing
+  lib/                   Client-side sky maths and catalogs
+  index.css              Palette, type and motion
 ```
 
----
+## Status and limits
 
-## 🌐 API Endpoints
+- Satellites other than the ISS follow modelled orbits, not live tracking data.
+- The ISS orbital elements are fixed in the code and need refreshing to stay accurate.
+- The 3D globe is about 150 KB gzipped and loads only when it is shown.
+- Before putting this online: the API routes have no rate limiting, and the AI notes endpoint can be called by anyone, so it needs protecting first.
+- The flat Leaflet map (`src/components/Globe.tsx`) is no longer used and can be removed.
 
-The Express server exposes the following REST endpoints:
+## Contributing
 
-| Method | Endpoint | Description | Query Params |
-| :---: | :--- | :--- | :--- |
-| `GET` | `/api/iss` | ISS position & look angles | `lat`, `lng`, `elevation`, `timestamp` |
-| `GET` | `/api/satellites` | All tracked satellite positions | `lat`, `lng`, `elevation`, `timestamp` |
-| `GET` | `/api/planets` | Planet/Moon/Sun positions | `lat`, `lng`, `elevation`, `timestamp` |
-| `GET` | `/api/weather` | Atmospheric conditions | `lat`, `lng` |
-| `GET` | `/api/intel` | AI-generated observation note | `name`, `type`, `lat`, `lng` |
-| `POST` | `/api/zenith/observe` | Detailed AI observation log | JSON body with target details |
+Issues and pull requests are welcome. Run `npm run lint` before opening a pull request, and check the page at phone width as well as desktop.
 
-### Example Request
-
-```bash
-# Get ISS position from Mauna Kea
-curl "http://localhost:3000/api/iss?lat=19.82&lng=-155.47&elevation=4207"
-
-# Get all planet positions from Chennai
-curl "http://localhost:3000/api/planets?lat=13.08&lng=80.27&elevation=6"
-
-# Get weather for observer location
-curl "http://localhost:3000/api/weather?lat=13.08&lng=80.27"
-```
-
----
-
-## ⚙️ How It Works
-
-### Satellite Tracking (SGP4)
-Satellite positions are computed using the **SGP4/SDP4** orbital propagation model via `satellite.js`. The server stores TLE (Two-Line Element) data from CelesTrak for each satellite and propagates the orbital state to any given timestamp. The result is converted from ECI → ECEF → geodetic coordinates (lat/lng/altitude) and observer-relative look angles (azimuth/elevation/range).
-
-### Planet Positions (astronomy-engine)
-Solar system body positions are calculated using the `astronomy-engine` library, which provides high-precision ephemeris computations. Given an observer's geographic coordinates and a timestamp, it computes:
-- **Equatorial coordinates**: Right Ascension (RA) and Declination (Dec)
-- **Horizontal coordinates**: Altitude (elevation above horizon) and Azimuth (compass bearing)
-
-### Polar Radar Projection
-The planisphere uses a **stereographic polar projection** where:
-- **Center** = Zenith (90° elevation directly overhead)
-- **Edge** = Horizon (0° elevation)
-- **Angle** = Azimuth (0° = North, clockwise)
-
-Objects are plotted using: `r = (1 - altitude/90) × radius` and `θ = azimuth°`
-
-### Camera Tracking System
-The globe map uses a `requestAnimationFrame`-based smooth interpolation loop:
-1. Telemetry updates set a **target coordinate** ref
-2. Each animation frame applies **exponential damping** (`α = 0.15` normal, `α = 0.05` during warp)
-3. The camera smoothly glides to the target without jitter
-4. A **programmatic fly guard** prevents Leaflet's internal events from breaking camera lock during animated transitions
-
-### Client-Side Fallback
-When the server is unreachable, the client activates `executeLocalBackupTelemetry()`:
-- ISS: Full SGP4 propagation using embedded TLE data
-- Other satellites: Simplified Keplerian orbital model using stored inclination, period, and altitude
-- Planets: Uses locally computed Alt/Az from the `astronomy.ts` library
-
----
-
-## 🎨 Design Standards
-
-- **Typography**: `Inter` (UI text), `Space Grotesk` (display headings), `JetBrains Mono` (telemetry readouts)
-- **Color Palette**: Deep slate-indigo dark mode with accent glows — no generic colors
-- **Glassmorphism**: `backdrop-blur-md` panels with subtle border opacity for depth
-- **Night Vision**: Full red-shift CSS filter mode (`hue-rotate(-50deg) + sepia`) for dark adaptation
-- **Animations**: CSS transitions, `requestAnimationFrame` loops, canvas radar sweep at 60fps
-- **Responsive**: Flexbox/Grid layout adapting from mobile to ultra-wide displays
-
----
-##  Done By
-1. Naidu Reshmanth Sai
-2. Srikakulam Venkat Pranav Guptha
-<p align="center">
-  <sub>🔭 Project Zenith — Built for the stars.</sub>
-</p>
+Made by [SVPG](https://github.com/svpg10).
