@@ -1,112 +1,243 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..800,100,1&display=swap');
 @import "tailwindcss";
 
+/*
+  Zenith tokens: a 70s planetarium star wheel.
+  The Tailwind palettes the components already use are remapped here, so
+  slate = the night ramp, indigo/violet/purple = yolk, emerald/green = mint, red/rose = coral.
+*/
 @theme {
-  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
-  --font-display: "Space Grotesk", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --radius-xs: 3px; --radius-sm: 4px; --radius-md: 6px; --radius-lg: 8px; --radius-xl: 10px; --radius-2xl: 12px; --radius-3xl: 16px;
+  --font-sans: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-mono: "Bricolage Grotesque", system-ui, sans-serif;
+
+  --color-night: #060b14;
+  --color-panel: #0e1726;
+  --color-line: #1d2a3d;
+  --color-chalk: #f4eedf;
+  --color-haze: #8fa0b8;
+  --color-yolk: #ffc23d;
+  --color-coral: #ff6f59;
+  --color-mint: #5ee6c0;
+  --color-shade: #02050b;
+
+  --color-slate-50: #f4eedf;
+  --color-slate-100: #e6ebf2;
+  --color-slate-200: #ccd5e1;
+  --color-slate-300: #aebccf;
+  --color-slate-400: #8fa0b8;
+  --color-slate-500: #6f829d;
+  --color-slate-600: #51637c;
+  --color-slate-700: #2c3b52;
+  --color-slate-800: #1d2a3d;
+  --color-slate-900: #0e1726;
+  --color-slate-950: #060b14;
+
+  --color-indigo-50: #fff6db;
+  --color-indigo-100: #ffebb0;
+  --color-indigo-200: #ffdd80;
+  --color-indigo-300: #ffd15c;
+  --color-indigo-400: #ffc23d;
+  --color-indigo-500: #f5ae1f;
+  --color-indigo-600: #d99211;
+  --color-indigo-700: #a86d0c;
+  --color-indigo-800: #4a3b14;
+  --color-indigo-900: #2b2410;
+  --color-indigo-950: #1d190d;
+
+  --color-violet-300: #ffd15c;
+  --color-violet-400: #ffc23d;
+  --color-violet-500: #f5ae1f;
+  --color-violet-900: #2b2410;
+  --color-violet-950: #1d190d;
+  --color-purple-300: #ffd15c;
+  --color-purple-400: #ffc23d;
+  --color-purple-500: #f5ae1f;
+  --color-purple-900: #2b2410;
+  --color-purple-950: #1d190d;
+
+  --color-emerald-300: #8ff0d4;
+  --color-emerald-400: #5ee6c0;
+  --color-emerald-500: #3ccfa6;
+  --color-emerald-600: #27a885;
+  --color-emerald-900: #0f3a36;
+  --color-emerald-950: #0a2624;
+  --color-green-400: #5ee6c0;
+  --color-green-500: #3ccfa6;
+
+  --color-red-300: #ff9c8c;
+  --color-red-400: #ff6f59;
+  --color-red-500: #f25540;
+  --color-red-600: #d63f2b;
+  --color-red-900: #4a1f1a;
+  --color-red-950: #2e1512;
+  --color-rose-400: #ff6f59;
+  --color-rose-500: #f25540;
 }
 
-/* Minimalist, professional engineering-style aesthetic */
+html {
+  color-scheme: dark;
+}
+
 body {
-  background-color: #030408;
-  background-image: 
-    /* Precise technical grid lines (slate/grey) */
-    linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
-    /* Faint, high-precision radar concentric vignette */
-    radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.02) 0%, transparent 70%);
-  background-size: 24px 24px, 24px 24px, 100% 100%;
-  background-attachment: fixed;
-  color: #f1f5f9;
+  background-color: var(--color-night);
+  color: var(--color-chalk);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   overflow-x: hidden;
 }
 
-/* Slow rotate helper animations for radar sweeps */
-@keyframes spin-slow {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 100, "WONK" 1;
 }
 
-.animate-spin-slow {
-  animation: spin-slow 60s linear infinite;
+/* The signature: the dome from the logo. One corner sweeps like the horizon arc, traced by the
+   dashed dome line; the other three stay tight. */
+.zpanel,
+#suitability-section, #empty-fun-fact-panel, #fun-fact-panel, #earth-globe-panel, #empty-object-card,
+[id^="object-card-"]:not([id="object-card-iss-link"]), #search-bar-panel, #skyview-observatory-dome,
+#object-list-telemetry-panel, #stargazing-quest-hub {
+  position: relative;
+  background: var(--color-panel) !important;
+  border: 1px solid rgba(143, 160, 184, 0.16) !important;
+  border-radius: 44px 10px 10px 10px !important;
+  box-shadow: none !important;
+}
+.zpanel::before,
+#suitability-section::before, #empty-fun-fact-panel::before, #fun-fact-panel::before, #empty-object-card::before,
+[id^="object-card-"]:not([id="object-card-iss-link"])::before, #search-bar-panel::before, #skyview-observatory-dome::before,
+#object-list-telemetry-panel::before, #stargazing-quest-hub::before {
+  content: ""; position: absolute; top: 7px; left: 7px; width: 64px; height: 64px; pointer-events: none;
+  border-top: 2px dashed var(--color-haze); border-left: 2px dashed var(--color-haze);
+  border-top-left-radius: 37px; opacity: .45;
+  -webkit-mask: linear-gradient(135deg, #000 35%, transparent 75%); mask: linear-gradient(135deg, #000 35%, transparent 75%);
+  transition: opacity 200ms var(--ease-out, ease-out), border-color 200ms;
+}
+@media (hover: hover) {
+  .zpanel:hover::before, #suitability-section:hover::before, #fun-fact-panel:hover::before, #search-bar-panel:hover::before,
+  #skyview-observatory-dome:hover::before, #object-list-telemetry-panel:hover::before, #stargazing-quest-hub:hover::before,
+  [id^="object-card-"]:hover::before { border-color: var(--color-yolk); opacity: 1; }
 }
 
-/* Highly controlled subtle glowing elements for status readouts */
-.glow-accent {
-  box-shadow: 0 0 12px rgba(99, 102, 241, 0.12);
+.zbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 2px solid var(--color-shade);
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-weight: 600;
+  box-shadow: 3px 3px 0 var(--color-shade);
+  transition: transform 120ms ease-out, box-shadow 120ms ease-out, background-color 120ms ease-out;
+}
+.zbtn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--color-shade); }
+.zbtn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--color-shade); }
+.zbtn-yolk { background: var(--color-yolk); color: var(--color-night); }
+.zbtn-ghost { background: transparent; color: var(--color-chalk); border-color: var(--color-line); box-shadow: none; }
+.zbtn-ghost:hover { background: var(--color-panel); box-shadow: none; transform: none; }
+
+:focus-visible {
+  outline: 2px solid var(--color-yolk);
+  outline-offset: 2px;
 }
 
-.glow-indigo {
-  box-shadow: 0 0 16px rgba(99, 102, 241, 0.2);
+::selection {
+  background: var(--color-yolk);
+  color: var(--color-night);
 }
 
-/* Precision scrollbars fitting for CAD/scientific terminals */
-::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
-}
-::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.05);
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.25);
-  border-radius: 2px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.45);
-}
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--color-line); border-radius: 3px; }
 
-/* Monochromatic deep-red field observation mode */
+/* Field mode: monochrome red to protect dark adaptation */
 .night-vision {
   filter: grayscale(100%) brightness(75%) sepia(100%) hue-rotate(-50deg) saturate(380%) contrast(110%);
   background-color: #080000 !important;
 }
 
-/* Ensure images, canvasses, maps, and specific elements adapt safely under night-vision filter */
-.night-vision img,
-.night-vision canvas,
-.night-vision .leaflet-tile,
-.night-vision .leaflet-container {
-  filter: grayscale(100%) brightness(60%) sepia(100%) hue-rotate(-50deg) saturate(320%) contrast(105%) !important;
-}
+/* Loader spin is the only looping animation left */
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+.animate-spin-slow { animation: spin-slow 60s linear infinite; }
 
-/* Fade-in animation for tab switches and dynamic panels */
 @keyframes fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in { animation: fade-in 200ms ease-out both; }
+
+.leaflet-container { background: var(--color-night) !important; font-family: var(--font-sans) !important; }
+
+/* ---------- Motion: one easing curve, short for feedback, longer for things that arrive ---------- */
+:root { --ease-out: cubic-bezier(.2, .8, .2, 1); --ease-spring: cubic-bezier(.34, 1.56, .64, 1); }
+
+/* The dashboard arrives once, panel by panel, like stickers being laid down */
+@keyframes rise-in { from { opacity: 0; transform: translateY(18px) rotate(-0.6deg); } to { opacity: 1; transform: none; } }
+#dashboard-main-grid > * { animation: rise-in 650ms var(--ease-out) both; }
+#dashboard-main-grid > *:nth-child(2) { animation-delay: 70ms; }
+#dashboard-main-grid > *:nth-child(3) { animation-delay: 140ms; }
+#dashboard-main-grid > *:nth-child(4) { animation-delay: 210ms; }
+#dashboard-main-grid > *:nth-child(5) { animation-delay: 280ms; }
+#dashboard-main-grid > *:nth-child(6) { animation-delay: 350ms; }
+
+/* Panels lift a little under the pointer, the shadow grows with them */
+.zpanel,
+#suitability-section, #fun-fact-panel, #search-bar-panel, #skyview-observatory-dome,
+#object-list-telemetry-panel, #stargazing-quest-hub, [id^="object-card-"] {
+  transition: transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out);
 }
 
-.animate-fade-in {
-  animation: fade-in 0.3s ease-out both;
-}
 
-/* Performance hints for frequently animated elements */
-.leaflet-marker-icon,
-.leaflet-popup,
-.leaflet-overlay-pane svg {
-  will-change: transform;
-}
+/* A newly picked object slides in instead of snapping */
+@keyframes swap-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+.animate-swap { animation: swap-in 320ms var(--ease-out) both; }
 
-/* Disable zoom transition during programmatic tracking to avoid map stutter */
-.leaflet-zoom-anim .leaflet-zoom-animated {
-  transition: transform 0.25s cubic-bezier(0.25, 1, 0.5, 1) !important;
-}
+/* Counters that just changed pop once */
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.animate-pop { animation: pop 420ms var(--ease-spring); }
 
-/* Smooth panel content transitions */
-#object-card-iss,
-#object-card-tiangong,
-[id^="object-card-"] {
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
+/* Live: a ring that breathes out of a dot. Only on things that really are live. */
+@keyframes ping-ring { from { transform: scale(1); opacity: .7; } to { transform: scale(2.6); opacity: 0; } }
+.live-dot { position: relative; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--color-coral); }
+.live-dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--color-coral); animation: ping-ring 1.6s var(--ease-out) infinite; }
+.zpulse { transform-box: fill-box; transform-origin: center; animation: ping-ring 1.8s var(--ease-out) infinite; }
 
+/* Buttons squish on press */
+button:not(:disabled):active { transform: scale(0.96); }
+button { transition: transform 120ms var(--ease-out), background-color 160ms, color 160ms, border-color 160ms; }
+
+/* Time slider: a little sun you drag across the day */
+.zrange { -webkit-appearance: none; appearance: none; height: 8px; border-radius: 999px; cursor: pointer;
+  background: linear-gradient(to right, var(--color-yolk) var(--p, 50%), var(--color-line) var(--p, 50%)); }
+.zrange::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--color-yolk); border: 3px solid var(--color-shade); box-shadow: 0 0 0 5px rgba(255, 194, 61, .22);
+  transition: transform 160ms var(--ease-spring), box-shadow 160ms; }
+.zrange::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--color-yolk); border: 3px solid var(--color-shade); }
+.zrange:hover::-webkit-slider-thumb { box-shadow: 0 0 0 8px rgba(255, 194, 61, .18); }
+.zrange:active::-webkit-slider-thumb { transform: scale(1.18); }
+
+/* A shooting star crosses the header now and then */
+@keyframes shoot {
+  0% { transform: translate(0, 0) rotate(-18deg); opacity: 0; }
+  2% { opacity: 1; }
+  9% { transform: translate(-70vw, 24vh) rotate(-18deg); opacity: 0; }
+  100% { transform: translate(-70vw, 24vh) rotate(-18deg); opacity: 0; }
+}
+.shooting-star { position: absolute; top: 6px; right: -120px; width: 110px; height: 2px; border-radius: 2px; pointer-events: none;
+  background: linear-gradient(to left, transparent, var(--color-chalk)); animation: shoot 15s linear infinite; animation-delay: 3s; opacity: 0; }
+
+/* Star burst when a challenge is solved */
+@keyframes burst { from { transform: rotate(var(--a)) translateY(0) scale(1); opacity: 1; } to { transform: rotate(var(--a)) translateY(-90px) scale(.3); opacity: 0; } }
+.burst { position: absolute; left: 50%; top: 50%; pointer-events: none; }
+.burst i { position: absolute; width: 10px; height: 10px; margin: -5px; background: var(--color-yolk);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  animation: burst 900ms var(--ease-out) both; }
+.burst i:nth-child(3n) { background: var(--color-mint); }
+.burst i:nth-child(4n) { background: var(--color-coral); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}
