@@ -21,13 +21,13 @@ function InfoTooltip({ content }: { content: string }) {
         onMouseEnter={() => setOpen(true)}
         onMouseLeave={() => setOpen(false)}
         onClick={() => setOpen(!open)}
-        className="inline-flex items-center justify-center w-3 h-3 text-xs font-mono font-extrabold text-indigo-400 bg-indigo-950/80 border border-indigo-800/40 rounded-full hover:bg-indigo-900 cursor-help transition-all"
+        className="inline-flex items-center justify-center w-3 h-3 text-xs tabular-nums font-semibold text-indigo-400 bg-indigo-950/80 border border-indigo-800/40 rounded-full hover:bg-indigo-900 cursor-help transition-colors"
         style={{ contentVisibility: 'auto' }}
       >
         ?
       </span>
       {open && (
-        <span className="absolute bottom-5 left-1/2 -translate-x-1/2 z-50 w-48 p-2 bg-slate-950 border border-indigo-500/40 text-xs font-mono text-slate-300 rounded shadow-2xl leading-normal block normal-case whitespace-normal text-left">
+        <span className="absolute bottom-5 left-1/2 -translate-x-1/2 z-50 w-48 p-2 bg-slate-950 border border-indigo-500/40 text-xs tabular-nums text-slate-300 rounded shadow-2xl leading-normal block normal-case whitespace-normal text-left">
           {content}
           <span className="absolute top-full left-1/2 -translate-x-1/2 border-[4px] border-transparent border-t-slate-950" />
         </span>
@@ -46,7 +46,7 @@ export default function ObjectCard({ object, observer, onGenerateLog, savedLogs,
       return {
         gradient: 'linear-gradient(to right, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #8f00ff)',
         lines: [12, 24, 38, 48, 62, 70, 85], // Fraunhofer absorption lines
-        composition: [{ label: 'HYDROGEN (H)', val: '73.4%' }, { label: 'HELIUM (He)', val: '24.9%' }, { label: 'OXYGEN (O)', val: '0.77%' }]
+        composition: [{ label: 'Hydrogen (h)', val: '73.4%' }, { label: 'HELIUM (He)', val: '24.9%' }, { label: 'Oxygen (o)', val: '0.77%' }]
       };
     }
     if (cleanId === 'moon') {
@@ -96,9 +96,9 @@ export default function ObjectCard({ object, observer, onGenerateLog, savedLogs,
 
     // Deep space stellar absorption (Constellations)
     return {
-      gradient: 'linear-gradient(to right, #1e1b4b, #312e81, #3730a3, #4338ca, #3730a3, #312e81, #1e1b4b)',
+      gradient: 'linear-gradient(to right, #0e2240, #173a6b, #3730a3, #2f6fd6, #3730a3, #173a6b, #0e2240)',
       lines: [25, 45, 65, 85],
-      composition: [{ label: 'HYDROGEN (H I)', val: '74%' }, { label: 'HELIUM (He I)', val: '24%' }, { label: 'INTERSTELLAR DUST', val: '2%' }]
+      composition: [{ label: 'Hydrogen (h i)', val: '74%' }, { label: 'HELIUM (He I)', val: '24%' }, { label: 'Interstellar dust', val: '2%' }]
     };
   };
 
@@ -150,8 +150,8 @@ export default function ObjectCard({ object, observer, onGenerateLog, savedLogs,
       };
 
       return [
-        { type: 'RISE', time: formatHour(riseHour), note: 'Horizon Ascent' },
-        { type: 'TRANSIT', time: formatHour(transitHour), note: `Peak Elev (${(90 - Math.abs(observer.latitude - (object.dec || 0))).toFixed(1)}°)` },
+        { type: 'Rise', time: formatHour(riseHour), note: 'Horizon Ascent' },
+        { type: 'Transit', time: formatHour(transitHour), note: `Peak Elev (${(90 - Math.abs(observer.latitude - (object.dec || 0))).toFixed(1)}°)` },
         { type: 'SET', time: formatHour(setHour), note: 'Horizon Descent' }
       ];
     }
@@ -166,9 +166,9 @@ export default function ObjectCard({ object, observer, onGenerateLog, savedLogs,
 
   if (!object) {
     return (
-      <div className="bg-slate-950/40 border border-slate-800/60 rounded-xl p-6 shadow-2xl h-full flex flex-col items-center justify-center text-center text-slate-500 backdrop-blur-md" id="empty-object-card">
+      <div className="bg-slate-950/40 border border-slate-800/60 rounded-xl p-6 shadow-2xl h-full flex flex-col items-center justify-center text-center text-slate-500 " id="empty-object-card">
         <Compass className="w-10 h-10 text-slate-700 animate-spin-slow mb-3" />
-        <p className="text-sm font-mono tracking-widest uppercase font-bold text-slate-400">No Target Selected</p>
+        <p className="text-sm tabular-nums font-semibold text-slate-400">No Target Selected</p>
         <p className="text-sm text-slate-500 mt-2 max-w-[260px] leading-relaxed">Select any planet, satellite, or the ISS on the Globe or Planisphere to view real-time receiver telemetry and spectroscopic analysis</p>
       </div>
     );
@@ -206,7 +206,7 @@ export default function ObjectCard({ object, observer, onGenerateLog, savedLogs,
     if (id === 'sun') return "Galactic Orbital Speed";
     if (id === 'moon') return "Mean Lunar Geocentric Speed";
     if (object.type === 'planet') return "Mean Heliocentric Speed";
-    return "LEO Kinetic Velocity Standard";
+    return "Speed in low Earth orbit";
   };
 
   const getPhysicalSpecs = () => {
@@ -215,58 +215,58 @@ export default function ObjectCard({ object, observer, onGenerateLog, savedLogs,
     if (object.type === 'planet' || id === 'sun' || id === 'moon') {
       const specs: Record<string, { label: string; value: string; desc: string }[]> = {
         sun: [
-          { label: "SPECTRAL TYPE", value: "G2V Yellow Dwarf", desc: "Main sequence star fusing hydrogen" },
-          { label: "DIAMETER", value: "1,392,700 km", desc: "109 times the size of Earth" },
-          { label: "MASS", value: "333,000 Earths", desc: "99.8% of solar system mass" },
-          { label: "SURFACE TEMP", value: "5,500 °C", desc: "Powered by nuclear fusion" },
+          { label: "Spectral type", value: "G2V Yellow Dwarf", desc: "Main sequence star fusing hydrogen" },
+          { label: "Diameter", value: "1,392,700 km", desc: "109 times the size of Earth" },
+          { label: "Mass", value: "333,000 Earths", desc: "99.8% of solar system mass" },
+          { label: "Surface temp", value: "5,500 °C", desc: "Powered by nuclear fusion" },
         ],
         moon: [
-          { label: "ORBITAL PERIOD", value: "27.3 Days", desc: "Synchronous tidal locking with Earth" },
-          { label: "DIAMETER", value: "3,474 km", desc: "About 27% the size of Earth" },
-          { label: "GRAVITY", value: "0.166 g", desc: "1/6th of Earth's gravity" },
-          { label: "MEAN TEMP", value: "-130 °C to 120 °C", desc: "Extremes due to lack of atmosphere" },
+          { label: "Orbital period", value: "27.3 Days", desc: "Synchronous tidal locking with Earth" },
+          { label: "Diameter", value: "3,474 km", desc: "About 27% the size of Earth" },
+          { label: "Gravity", value: "0.166 g", desc: "1/6th of Earth's gravity" },
+          { label: "Mean temp", value: "-130 °C to 120 °C", desc: "Extremes due to lack of atmosphere" },
         ],
         mercury: [
-          { label: "DISTANCE FROM SUN", value: "0.39 AU", desc: "Closest planet to the solar center" },
-          { label: "EQUATORIAL DIAMETER", value: "4,879 km", desc: "Smallest planet in the system" },
-          { label: "ROTATION PERIOD", value: "58.6 Earth Days", desc: "Very slow diurnal spin rate" },
-          { label: "TEMPERATURE EXTREMES", value: "-180°C to 430°C", desc: "Drastic day/night fluctuation" },
+          { label: "Distance from sun", value: "0.39 AU", desc: "Closest planet to the solar center" },
+          { label: "Equatorial diameter", value: "4,879 km", desc: "Smallest planet in the system" },
+          { label: "Rotation period", value: "58.6 Earth Days", desc: "Very slow diurnal spin rate" },
+          { label: "Temperature extremes", value: "-180°C to 430°C", desc: "Drastic day/night fluctuation" },
         ],
         venus: [
-          { label: "DISTANCE FROM SUN", value: "0.72 AU", desc: "Covered in reflective acid clouds" },
-          { label: "EQUATORIAL DIAMETER", value: "12,104 km", desc: "Similar in size and mass to Earth" },
-          { label: "ATMOSPHERIC PRESSURE", value: "92 atm", desc: "Runaway greenhouse super-oven" },
-          { label: "SURFACE TEMPERATURE", value: "462 °C", desc: "Hottest planetary surface in system" },
+          { label: "Distance from sun", value: "0.72 AU", desc: "Covered in reflective acid clouds" },
+          { label: "Equatorial diameter", value: "12,104 km", desc: "Similar in size and mass to Earth" },
+          { label: "Atmospheric pressure", value: "92 atm", desc: "Runaway greenhouse super-oven" },
+          { label: "Surface temperature", value: "462 °C", desc: "Hottest planetary surface in system" },
         ],
         mars: [
-          { label: "DISTANCE FROM SUN", value: "1.52 AU", desc: "Cold, iron-oxide rich desert world" },
-          { label: "ROTATION PERIOD", value: "24.6 Hours", desc: "Diurnal cycle very close to Earth" },
-          { label: "EQUATORIAL DIAMETER", value: "6,779 km", desc: "Possesses two tiny asteroid-like moons" },
-          { label: "SURFACE TEMPERATURE", value: "-140°C to 20°C", desc: "Very thin carbon-dioxide atmosphere" },
+          { label: "Distance from sun", value: "1.52 AU", desc: "Cold, iron-oxide rich desert world" },
+          { label: "Rotation period", value: "24.6 Hours", desc: "Diurnal cycle very close to Earth" },
+          { label: "Equatorial diameter", value: "6,779 km", desc: "Possesses two tiny asteroid-like moons" },
+          { label: "Surface temperature", value: "-140°C to 20°C", desc: "Very thin carbon-dioxide atmosphere" },
         ],
         jupiter: [
-          { label: "DISTANCE FROM SUN", value: "5.20 AU", desc: "Massive gas giant with 95 moons" },
-          { label: "ROTATION PERIOD", value: "9.9 Hours", desc: "Fastest spin rate of any planet" },
-          { label: "EQUATORIAL DIAMETER", value: "139,820 km", desc: "11 times the diameter of Earth" },
-          { label: "ATMOSPHERIC LAYERS", value: "H₂ / He Gas", desc: "Home to the Great Red Spot storm" },
+          { label: "Distance from sun", value: "5.20 AU", desc: "Massive gas giant with 95 moons" },
+          { label: "Rotation period", value: "9.9 Hours", desc: "Fastest spin rate of any planet" },
+          { label: "Equatorial diameter", value: "139,820 km", desc: "11 times the diameter of Earth" },
+          { label: "Atmospheric layers", value: "H₂ / He Gas", desc: "Home to the Great Red Spot storm" },
         ],
         saturn: [
-          { label: "DISTANCE FROM SUN", value: "9.58 AU", desc: "Spectacular planetary ring system" },
-          { label: "ROTATION PERIOD", value: "10.7 Hours", desc: "Highly oblate gas giant body" },
-          { label: "EQUATORIAL DIAMETER", value: "116,460 km", desc: "Second-largest solar system planet" },
-          { label: "MOONS COMPILED", value: "146 Moons", desc: "Titan is its largest, thick-atmosphere moon" },
+          { label: "Distance from sun", value: "9.58 AU", desc: "Spectacular planetary ring system" },
+          { label: "Rotation period", value: "10.7 Hours", desc: "Highly oblate gas giant body" },
+          { label: "Equatorial diameter", value: "116,460 km", desc: "Second-largest solar system planet" },
+          { label: "Moons compiled", value: "146 Moons", desc: "Titan is its largest, thick-atmosphere moon" },
         ],
         uranus: [
-          { label: "DISTANCE FROM SUN", value: "19.22 AU", desc: "Ice giant spinning on a 98° tilt" },
-          { label: "ROTATION PERIOD", value: "17.2 Hours (Retro)", desc: "Sideways rotation relative to orbit" },
-          { label: "EQUATORIAL DIAMETER", value: "50,724 km", desc: "Appears pale cyan-blue due to methane" },
-          { label: "MEAN TEMPERATURE", value: "-224 °C", desc: "Coldest planetary atmosphere in system" },
+          { label: "Distance from sun", value: "19.22 AU", desc: "Ice giant spinning on a 98° tilt" },
+          { label: "Rotation period", value: "17.2 Hours (Retro)", desc: "Sideways rotation relative to orbit" },
+          { label: "Equatorial diameter", value: "50,724 km", desc: "Appears pale cyan-blue due to methane" },
+          { label: "Mean temperature", value: "-224 °C", desc: "Coldest planetary atmosphere in system" },
         ],
         neptune: [
-          { label: "DISTANCE FROM SUN", value: "30.05 AU", desc: "Outer gas giant with 16 known moons" },
-          { label: "ROTATION PERIOD", value: "16.1 Hours", desc: "Dynamic atmosphere with extreme winds" },
-          { label: "EQUATORIAL DIAMETER", value: "49,244 km", desc: "Deep blue hue from heavy methane cover" },
-          { label: "ORBITAL PERIOD", value: "164.8 Earth Years", desc: "Slowest solar orbital trajectory" },
+          { label: "Distance from sun", value: "30.05 AU", desc: "Outer gas giant with 16 known moons" },
+          { label: "Rotation period", value: "16.1 Hours", desc: "Dynamic atmosphere with extreme winds" },
+          { label: "Equatorial diameter", value: "49,244 km", desc: "Deep blue hue from heavy methane cover" },
+          { label: "Orbital period", value: "164.8 Earth Years", desc: "Slowest solar orbital trajectory" },
         ],
       };
       return specs[id] || [];
@@ -275,76 +275,76 @@ export default function ObjectCard({ object, observer, onGenerateLog, savedLogs,
     if (object.type === 'satellite' || id === 'iss') {
       const specs: Record<string, { label: string; value: string; desc: string }[]> = {
         iss: [
-          { label: "COSMIC MISSION", value: "Human Space Habitat", desc: "Joint orbital laboratory since 1998" },
-          { label: "ORBITAL HEIGHT", value: "418 - 422 km", desc: "Thermosonic Low Earth Orbit bounds" },
-          { label: "OPERATOR / AGENCY", value: "NASA / ESA / Roscosmos", desc: "Multinational scientific project" },
-          { label: "DIMENSIONS", value: "109m x 73m", desc: "Sizable solar panels array structure" },
+          { label: "Cosmic mission", value: "Human Space Habitat", desc: "Joint orbital laboratory since 1998" },
+          { label: "Orbital height", value: "418 - 422 km", desc: "Thermosonic Low Earth Orbit bounds" },
+          { label: "Operator / agency", value: "NASA / ESA / Roscosmos", desc: "Multinational scientific project" },
+          { label: "Dimensions", value: "109m x 73m", desc: "Sizable solar panels array structure" },
         ],
         noaa: [
-          { label: "MISSION CLASS", value: "Weather & Environment", desc: "Deep atmospheric monitoring" },
-          { label: "ORBIT TYPE", value: "Sun-Synchronous LEO", desc: "Consistent diurnal overhead sweeps" },
-          { label: "INSTRUMENTATION", value: "AVHRR / Microwave", desc: "High-resolution thermal scanning" },
-          { label: "OPERATOR", value: "NOAA / NASA", desc: "US Federal meteorological agency" },
+          { label: "Mission class", value: "Weather & Environment", desc: "Deep atmospheric monitoring" },
+          { label: "Orbit type", value: "Sun-Synchronous LEO", desc: "Consistent diurnal overhead sweeps" },
+          { label: "Instrumentation", value: "AVHRR / Microwave", desc: "High-resolution thermal scanning" },
+          { label: "Operator", value: "NOAA / NASA", desc: "US Federal meteorological agency" },
         ],
         starlink: [
-          { label: "CONSTELLATION CLASS", value: "Broadband Internet", desc: "Mega-network global mesh" },
-          { label: "OPERATOR / MAKER", value: "SpaceX", desc: "Private space exploration firm" },
-          { label: "ORBITAL HEIGHT", value: "~550 km LEO", desc: "Deploys ion-thruster laser links" },
-          { label: "WEIGHT", value: "~260 kg per node", desc: "Visually bright flat-panel design" },
+          { label: "Constellation class", value: "Broadband Internet", desc: "Mega-network global mesh" },
+          { label: "Operator / maker", value: "SpaceX", desc: "Private space exploration firm" },
+          { label: "Orbital height", value: "~550 km LEO", desc: "Deploys ion-thruster laser links" },
+          { label: "Weight", value: "~260 kg per node", desc: "Visually bright flat-panel design" },
         ],
         hubble: [
-          { label: "OBSERVATIONAL TARGET", value: "Deep-Space Astrophysics", desc: "Invaluable cosmic optical receiver" },
-          { label: "LAUNCHED / DEPLOYED", value: "April 24, 1990", desc: "Launched via Space Shuttle Discovery" },
-          { label: "ORBITAL ALTITUDE", value: "~535 km", desc: "Slight orbital decay over decades" },
-          { label: "APERTURE SIZE", value: "2.4-meter Primary Mirror", desc: "Captures crisp visible and UV light" },
+          { label: "Observational target", value: "Deep-Space Astrophysics", desc: "Invaluable cosmic optical receiver" },
+          { label: "Launched / deployed", value: "April 24, 1990", desc: "Launched via Space Shuttle Discovery" },
+          { label: "Orbital altitude", value: "~535 km", desc: "Slight orbital decay over decades" },
+          { label: "Aperture size", value: "2.4-meter Primary Mirror", desc: "Captures crisp visible and UV light" },
         ],
         cartosat: [
-          { label: "PRIMARY MISSION", value: "High-Res Earth Observation", desc: "Resource mapping and topography" },
-          { label: "OPERATOR", value: "ISRO (India)", desc: "Indian Space Research Organisation" },
-          { label: "ORBITAL CLASS", value: "Polar Sun-Synchronous", desc: "Sweeps over exact same local time" },
-          { label: "RESOLUTION", value: "0.25-meter panchromatic", desc: "Exceptional mapping clarity" },
+          { label: "Primary mission", value: "High-Res Earth Observation", desc: "Resource mapping and topography" },
+          { label: "Operator", value: "ISRO (India)", desc: "Indian Space Research Organisation" },
+          { label: "Orbital class", value: "Polar Sun-Synchronous", desc: "Sweeps over exact same local time" },
+          { label: "Resolution", value: "0.25-meter panchromatic", desc: "Exceptional mapping clarity" },
         ],
       };
       return specs[id] || [
-        { label: "ORBITAL HEIGHT", value: `${object.altitude || 550} km`, desc: "Overhead tracking altitude" },
-        { label: "ORBITAL PERIOD", value: `${Math.round((object.period || 5400) / 60)} mins`, desc: "Low Earth Orbit duration" },
-        { label: "OPERATOR / ORIGIN", value: "International System", desc: "Civilian scientific array payload" },
-        { label: "TRACKING SIGNATURE", value: "Active Telemetry Node", desc: "Decoded via polar ground stations" },
+        { label: "Orbital height", value: `${object.altitude || 550} km`, desc: "Overhead tracking altitude" },
+        { label: "Orbital period", value: `${Math.round((object.period || 5400) / 60)} mins`, desc: "Low Earth Orbit duration" },
+        { label: "Operator / origin", value: "International System", desc: "Civilian scientific array payload" },
+        { label: "Tracking signature", value: "Active Telemetry Node", desc: "Decoded via polar ground stations" },
       ];
     }
     
     if (object.type === 'constellation') {
       const specs: Record<string, { label: string; value: string; desc: string }[]> = {
         "ursa major": [
-          { label: "SKY AREA", value: "1280 sq. deg.", desc: "3rd largest constellation in sky" },
-          { label: "BRIGHTEST STAR", value: "Alioth (Mag 1.8)", desc: "Brightest star of the Big Dipper" },
-          { label: "QUADRANT", value: "NQ2 (Northern Sky)", desc: "Circumpolar in Northern Hemisphere" },
-          { label: "BEST VISIBLE", value: "April (21:00)", desc: "Highly prominent during Spring season" },
+          { label: "Sky area", value: "1280 sq. deg.", desc: "3rd largest constellation in sky" },
+          { label: "Brightest star", value: "Alioth (Mag 1.8)", desc: "Brightest star of the Big Dipper" },
+          { label: "Quadrant", value: "NQ2 (Northern Sky)", desc: "Circumpolar in Northern Hemisphere" },
+          { label: "Best visible", value: "April (21:00)", desc: "Highly prominent during Spring season" },
         ],
         "ursa minor": [
-          { label: "SKY AREA", value: "256 sq. deg.", desc: "Contains Northern Celestial Pole" },
-          { label: "BRIGHTEST STAR", value: "Polaris (Mag 1.97)", desc: "The current North Star anchor" },
-          { label: "QUADRANT", value: "NQ3 (Northern Sky)", desc: "Always circumpolar for northern observers" },
-          { label: "BEST VISIBLE", value: "June (21:00)", desc: "Stands out clearly on dark Summer nights" },
+          { label: "Sky area", value: "256 sq. deg.", desc: "Contains Northern Celestial Pole" },
+          { label: "Brightest star", value: "Polaris (Mag 1.97)", desc: "The current North Star anchor" },
+          { label: "Quadrant", value: "NQ3 (Northern Sky)", desc: "Always circumpolar for northern observers" },
+          { label: "Best visible", value: "June (21:00)", desc: "Stands out clearly on dark Summer nights" },
         ],
         orion: [
-          { label: "SKY AREA", value: "594 sq. deg.", desc: "Famous celestial hunter on equator" },
-          { label: "BRIGHTEST STAR", value: "Rigel (Mag 0.13)", desc: "Stunning blue-white supergiant" },
-          { label: "QUADRANT", value: "NQ1 (Equatorial)", desc: "Visible globally from northern and southern hemispheres" },
-          { label: "BEST VISIBLE", value: "January (21:00)", desc: "Highly famous winter sky anchor" },
+          { label: "Sky area", value: "594 sq. deg.", desc: "Famous celestial hunter on equator" },
+          { label: "Brightest star", value: "Rigel (Mag 0.13)", desc: "Stunning blue-white supergiant" },
+          { label: "Quadrant", value: "NQ1 (Equatorial)", desc: "Visible globally from northern and southern hemispheres" },
+          { label: "Best visible", value: "January (21:00)", desc: "Highly famous winter sky anchor" },
         ],
         cassiopeia: [
-          { label: "SKY AREA", value: "598 sq. deg.", desc: "Distinctive 'W' or 'M' shaped queen" },
-          { label: "BRIGHTEST STAR", value: "Schedar (Mag 2.2)", desc: "Orange giant star at vertex" },
-          { label: "QUADRANT", value: "NQ4 (Northern Sky)", desc: "Rich Milky Way star-field background" },
-          { label: "BEST VISIBLE", value: "November (21:00)", desc: "Spans high in late autumn skies" },
+          { label: "Sky area", value: "598 sq. deg.", desc: "Distinctive 'W' or 'M' shaped queen" },
+          { label: "Brightest star", value: "Schedar (Mag 2.2)", desc: "Orange giant star at vertex" },
+          { label: "Quadrant", value: "NQ4 (Northern Sky)", desc: "Rich Milky Way star-field background" },
+          { label: "Best visible", value: "November (21:00)", desc: "Spans high in late autumn skies" },
         ],
       };
       return specs[id] || [
-        { label: "SKY SECTOR AREA", value: "Spatially Mapped", desc: "Sectors of celestial coordinate grid" },
-        { label: "BRIGHTEST STAR", value: object.brightestStar || "Varies", desc: "Principal star in classical map" },
-        { label: "ABBREVIATION", value: object.abbreviation || "N/A", desc: "Standard astronomical 3-letter code" },
-        { label: "ASTRONOMER'S TIP", value: "Constellation Guide", desc: "Acts as coordinate star guide point" },
+        { label: "Sky sector area", value: "Spatially Mapped", desc: "Sectors of celestial coordinate grid" },
+        { label: "Brightest star", value: object.brightestStar || "Varies", desc: "Principal star in classical map" },
+        { label: "Abbreviation", value: object.abbreviation || "N/A", desc: "Standard astronomical 3-letter code" },
+        { label: "Astronomer's tip", value: "Constellation Guide", desc: "Acts as coordinate star guide point" },
       ];
     }
     
@@ -352,18 +352,18 @@ export default function ObjectCard({ object, observer, onGenerateLog, savedLogs,
   };
 
   return (
-    <div className="bg-slate-950/40 border border-slate-800/60 rounded-xl p-5 shadow-2xl h-full flex flex-col justify-between backdrop-blur-md font-sans" id={`object-card-${object.id}`}>
+    <div className="bg-slate-950/40 border border-slate-800/60 rounded-xl p-5 shadow-2xl h-full flex flex-col justify-between font-sans" id={`object-card-${object.id}`}>
       <div>
         {/* Card Header title status */}
-        <div className="flex items-start justify-between mb-4 border-b border-slate-900 pb-2">
+        <div className="mb-4 border-b border-slate-900 pb-2">
           <div>
             <div className="flex items-center gap-1.5 mb-1 flex-wrap">
-              <span className={`inline-block px-2 py-0.5 rounded text-[9px] font-mono font-bold uppercase tracking-wider ${
-                object.type === 'star' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' :
-                object.type === 'planet' ? 'bg-orange-500/10 text-orange-400 border border-orange-500/20' :
-                object.type === 'constellation' ? 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 animate-pulse' :
-                'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-              }`}>
+              <span className={`inline-block px-2 py-0.5 rounded text-xs tabular-nums font-semibold ${
+ object.type === 'star' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' :
+ object.type === 'planet' ? 'bg-orange-500/10 text-orange-400 border border-orange-500/20' :
+ object.type === 'constellation' ? 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 ' :
+ 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+ }`}>
                 {object.type}
               </span>
 
@@ -373,40 +373,40 @@ export default function ObjectCard({ object, observer, onGenerateLog, savedLogs,
                   href={`https://www.google.com/search?tbm=isch&q=${encodeURIComponent(object.name + ' astrophotography high resolution hubble webb site:eso.org OR site:hubblesite.org OR site:webbtelescope.org')}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-mono font-bold bg-indigo-950 hover:bg-indigo-900 text-slate-100 transition-all border border-indigo-500/30 shadow-[0_0_8px_rgba(99,102,241,0.2)]"
+                  className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs tabular-nums font-semibold bg-indigo-950 hover:bg-indigo-900 text-slate-100 transition-colors border border-indigo-500/30 "
                   title={`View highly-rated Google images from trusted astronomical sources for ${object.name}`}
                 >
-                  <span className="text-indigo-400 font-extrabold">G</span> Trusted Imagery
+                  <span className="text-indigo-400 font-semibold">G</span> Photos
                 </a>
               )}
+
+              <span className={`ml-auto px-2 py-0.5 rounded-full text-xs tabular-nums font-semibold border ${prevVisibilityColor(isVisible)}`}>
+                {isVisible ? "Above the horizon" : "Below the horizon"}
+              </span>
             </div>
-            <h2 className="text-lg font-bold text-slate-100 tracking-tight font-serif">{object.name}</h2>
-          </div>
-          
-          <div className={`p-1 px-3 rounded-full text-xs font-mono font-bold border ${prevVisibilityColor(isVisible)}`}>
-            {isVisible ? "● ABOVE HORIZON" : "○ BELOW HORIZON"}
+            <h2 className="text-lg font-semibold text-slate-100 font-serif">{object.name}</h2>
           </div>
         </div>
 
         {/* Short static Description */}
-        <p className="text-slate-400 text-sm tracking-wide leading-relaxed mb-4 bg-slate-900/40 p-3 rounded-xl border border-slate-850">
+        <p className="text-slate-400 text-sm leading-relaxed mb-4 bg-slate-900/40 p-3 rounded-xl border border-slate-850">
           {object.description}
         </p>
 
         {/* Real-time coordinates telemetry grid */}
-        <div className="grid grid-cols-2 gap-3 mb-5 font-mono text-xs">
+        <div className="grid grid-cols-2 gap-3 mb-5 tabular-nums text-xs">
           <div className="bg-slate-900/40 border border-slate-850 p-2.5 rounded-lg flex items-center justify-between gap-2">
             <div>
-              <span className="text-slate-500 text-xs font-bold block tracking-wider uppercase">
-                LOCAL AZIMUTH (BEARING)
+              <span className="text-slate-500 text-xs font-semibold block ">
+                Local azimuth (bearing)
                 <InfoTooltip content="The horizontal compass angle measured clockwise from true North (0° to 360°). Shows which direction to face." />
               </span>
               {object.localCoordinates ? (
-                <span className="text-slate-200 font-bold block mt-1 text-base">
+                <span className="text-slate-200 font-semibold block mt-1 text-base">
                   {object.localCoordinates.azimuth}° <span className="text-indigo-400">({getCardinalDirection(object.localCoordinates.azimuth)})</span>
                 </span>
               ) : (
-                <span className="text-slate-600 block mt-1 font-bold">N/A</span>
+                <span className="text-slate-600 block mt-1 font-semibold">N/A</span>
               )}
             </div>
             {object.localCoordinates && (
@@ -414,31 +414,31 @@ export default function ObjectCard({ object, observer, onGenerateLog, savedLogs,
                 <svg width="40" height="40" viewBox="0 0 60 60" className="text-indigo-400">
                   <circle cx="30" cy="30" r="28" fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray="3, 3" className="opacity-25" />
                   <circle cx="30" cy="30" r="24" fill="none" stroke="currentColor" strokeWidth="1.5" className="opacity-15" />
-                  <text x="30" y="10" fontSize="7" textAnchor="middle" fill="currentColor" fontWeight="extrabold" className="opacity-50 font-mono">N</text>
-                  <text x="52" y="32" fontSize="6" textAnchor="middle" fill="currentColor" fontWeight="bold" className="opacity-40 font-mono">E</text>
-                  <text x="30" y="54" fontSize="6" textAnchor="middle" fill="currentColor" fontWeight="bold" className="opacity-40 font-mono">S</text>
-                  <text x="8" y="32" fontSize="6" textAnchor="middle" fill="currentColor" fontWeight="bold" className="opacity-40 font-mono">W</text>
+                  <text x="30" y="10" fontSize="7" textAnchor="middle" fill="currentColor" fontWeight="extrabold" className="opacity-50 tabular-nums">N</text>
+                  <text x="52" y="32" fontSize="6" textAnchor="middle" fill="currentColor" fontWeight="bold" className="opacity-40 tabular-nums">E</text>
+                  <text x="30" y="54" fontSize="6" textAnchor="middle" fill="currentColor" fontWeight="bold" className="opacity-40 tabular-nums">S</text>
+                  <text x="8" y="32" fontSize="6" textAnchor="middle" fill="currentColor" fontWeight="bold" className="opacity-40 tabular-nums">W</text>
                   <g transform={`rotate(${object.localCoordinates.azimuth}, 30, 30)`}>
-                    <line x1="30" y1="30" x2="30" y2="12" stroke="#6366f1" strokeWidth="2.5" strokeLinecap="round" />
-                    <polygon points="30,7 34,13 26,13" fill="#6366f1" />
+                    <line x1="30" y1="30" x2="30" y2="12" stroke="#4f9dff" strokeWidth="2.5" strokeLinecap="round" />
+                    <polygon points="30,7 34,13 26,13" fill="#4f9dff" />
                   </g>
-                  <circle cx="30" cy="30" r="3" fill="#ffffff" stroke="#6366f1" strokeWidth="1" />
+                  <circle cx="30" cy="30" r="3" fill="#ffffff" stroke="#4f9dff" strokeWidth="1" />
                 </svg>
               </div>
             )}
           </div>
           <div className="bg-slate-900/40 border border-slate-850 p-2.5 rounded-lg flex items-center justify-between gap-2">
             <div>
-              <span className="text-slate-500 text-xs font-bold block tracking-wider uppercase">
-                LOCAL ALTITUDE (ELEVATION)
+              <span className="text-slate-500 text-xs font-semibold block ">
+                Local altitude (elevation)
                 <InfoTooltip content="The vertical angle measured from your local horizon (0°) up to the Zenith (90°). Values > 0° mean it is currently above your horizon and visible!" />
               </span>
               {object.localCoordinates ? (
-                <span className={`font-bold block mt-1 text-base ${isVisible ? 'text-emerald-400' : 'text-slate-500'}`}>
+                <span className={`font-semibold block mt-1 text-base ${isVisible ? 'text-emerald-400' : 'text-slate-500'}`}>
                   {object.localCoordinates.altitude}°
                 </span>
               ) : (
-                <span className="text-slate-600 block mt-1 font-bold">N/A</span>
+                <span className="text-slate-600 block mt-1 font-semibold">N/A</span>
               )}
             </div>
             {object.localCoordinates && (
@@ -447,8 +447,8 @@ export default function ObjectCard({ object, observer, onGenerateLog, savedLogs,
                   <line x1="6" y1="30" x2="54" y2="30" stroke="currentColor" strokeWidth="1" className="opacity-30" />
                   <circle cx="30" cy="30" r="24" fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray="3, 3" className="opacity-15" />
                   <path d="M 6 30 A 24 24 0 0 1 54 30" fill="none" stroke="currentColor" strokeWidth="1.5" className="opacity-25" />
-                  <text x="30" y="14" fontSize="7" textAnchor="middle" fill="currentColor" fontWeight="extrabold" className="opacity-50 font-mono">90°</text>
-                  <text x="50" y="28" fontSize="5" textAnchor="middle" fill="currentColor" className="opacity-40 font-mono">0°</text>
+                  <text x="30" y="14" fontSize="7" textAnchor="middle" fill="currentColor" fontWeight="extrabold" className="opacity-50 tabular-nums">90°</text>
+                  <text x="50" y="28" fontSize="5" textAnchor="middle" fill="currentColor" className="opacity-40 tabular-nums">0°</text>
                   <g transform={`rotate(${-object.localCoordinates.altitude}, 30, 30)`}>
                     <line x1="30" y1="30" x2="50" y2="30" stroke={isVisible ? "#10b981" : "#64748b"} strokeWidth="2.5" strokeLinecap="round" />
                     <polygon points="53,30 47,27 47,33" fill={isVisible ? "#10b981" : "#64748b"} />
@@ -460,15 +460,15 @@ export default function ObjectCard({ object, observer, onGenerateLog, savedLogs,
           </div>
 
           <div className="bg-slate-900/40 border border-slate-850 p-2.5 rounded-lg col-span-2">
-            <span className="text-slate-500 text-xs font-bold block tracking-wider uppercase">
-              {object.type === 'constellation' ? 'CONSTELLATION PARAMETERS' : 'GLOBAL OVERHEAD SPECTROSCOPY'}
+            <span className="text-slate-500 text-xs font-semibold block ">
+              {object.type === 'constellation' ? 'Constellation parameters' : 'Ground track'}
               <InfoTooltip content={object.type === 'constellation' ? "The standardized astronomical metadata for mapped stellar sectors." : "Standard geocentric/equatorial coordinate grids for mapping objects independently of observer location."} />
             </span>
             {object.type === 'constellation' ? (
               <div className="flex justify-between items-center mt-1 text-slate-200">
-                <span>ABBR: <strong className="text-indigo-400">{object.abbreviation}</strong></span>
-                <span>BRIGHTEST STAR: <strong className="text-amber-400">{object.brightestStar}</strong></span>
-                <span>SECTORS: <strong className="text-emerald-400">Vedic Saptarishi/Stars</strong></span>
+                <span>Abbr: <strong className="text-indigo-400">{object.abbreviation}</strong></span>
+                <span>Brightest star: <strong className="text-amber-400">{object.brightestStar}</strong></span>
+                <span>Sectors: <strong className="text-emerald-400">Vedic Saptarishi/Stars</strong></span>
               </div>
             ) : object.coordinates ? (
               <div className="flex flex-col gap-1.5 mt-1 text-slate-200">
@@ -476,13 +476,13 @@ export default function ObjectCard({ object, observer, onGenerateLog, savedLogs,
                   <span>LAT: <strong className="text-indigo-400">{(object.coordinates.latitude || 0) >= 0 ? `${(object.coordinates.latitude || 0).toFixed(2)}°N` : `${Math.abs(object.coordinates.latitude || 0).toFixed(2)}°S`}</strong></span>
                   <span>LNG: <strong className="text-indigo-400">{(object.coordinates.longitude || 0) >= 0 ? `${(object.coordinates.longitude || 0).toFixed(2)}°E` : `${Math.abs(object.coordinates.longitude || 0).toFixed(2)}°W`}</strong></span>
                   {object.localCoordinates?.rangeKm && (
-                    <span>RANGE: <strong className="text-slate-200">{Math.round(object.localCoordinates.rangeKm)} km</strong></span>
+                    <span>Range: <strong className="text-slate-200">{Math.round(object.localCoordinates.rangeKm)} km</strong></span>
                   )}
                 </div>
                 {object.localCoordinates?.rangeKm && (
                   <div className="flex justify-between items-center border-t border-slate-800/30 pt-1 text-xs text-slate-400">
-                    <span>PROPAGATION DELAY:</span>
-                    <span className="font-bold text-amber-400">
+                    <span>Signal delay</span>
+                    <span className="font-semibold text-amber-400">
                       {((object.localCoordinates.rangeKm / 299792) * 1000).toFixed(3)} ms <span className="text-[9.5px] text-slate-500 font-normal ml-0.5">(lightspeed latency)</span>
                     </span>
                   </div>
@@ -492,24 +492,24 @@ export default function ObjectCard({ object, observer, onGenerateLog, savedLogs,
               <div className="flex justify-between items-center mt-1 text-slate-400">
                 <span>RA: <strong className="text-amber-400">{object.ra}°</strong><InfoTooltip content="Right Ascension: The celestial equivalent of longitude, measured eastward along the celestial equator from the vernal equinox." /></span>
                 <span>DEC: <strong className="text-amber-400">{object.dec}°</strong><InfoTooltip content="Declination: The celestial equivalent of latitude, measured north (+) or south (-) from the celestial equator." /></span>
-                <span>DIST: <strong className="text-slate-400">{(object.id === 'sun' || object.id === 'moon') ? 'System' : 'Deep Space'}</strong></span>
+                <span>Dist: <strong className="text-slate-400">{(object.id === 'sun' || object.id === 'moon') ? 'System' : 'Deep Space'}</strong></span>
               </div>
             )}
           </div>
 
           <div className="bg-slate-900/40 border border-slate-850 p-2.5 rounded-lg col-span-2 flex items-center justify-between">
             <div className="flex flex-col">
-              <span className="text-slate-500 text-xs font-bold block tracking-wider uppercase">
-                ORBITAL VELOCITY
+              <span className="text-slate-500 text-xs font-semibold block ">
+                Orbital velocity
                 <InfoTooltip content="The kinetic velocity required to maintain orbital equilibrium. Higher velocities are found closer to gravity sources or in low orbits." />
               </span>
-              <span className="text-xs text-slate-400 font-mono block mt-1 uppercase leading-none">
+              <span className="text-xs text-slate-400 tabular-nums block mt-1 leading-none">
                 {getVelocitySubtitle()}
               </span>
             </div>
             {getVelocity() !== null ? (
               <div className="text-right">
-                <span className="text-emerald-400 font-bold block text-base">
+                <span className="text-emerald-400 font-semibold block text-base">
                   {getVelocity()?.toLocaleString()} km/h
                 </span>
                 <span className="text-xs text-slate-500 block mt-0.5">
@@ -517,7 +517,7 @@ export default function ObjectCard({ object, observer, onGenerateLog, savedLogs,
                 </span>
               </div>
             ) : (
-              <span className="text-slate-600 font-bold block mt-1">N/A</span>
+              <span className="text-slate-600 font-semibold block mt-1">N/A</span>
             )}
           </div>
         </div>
@@ -526,15 +526,15 @@ export default function ObjectCard({ object, observer, onGenerateLog, savedLogs,
         {object && (() => {
           const spec = getTargetSpectrumDetails(object.id, object.type);
           return (
-            <div className="bg-slate-900/20 border border-slate-900 rounded-lg p-3 mt-3 font-mono text-xs shadow-[inset_0_1px_2px_rgba(255,255,255,0.02)]">
-              <span className="text-slate-500 text-xs font-bold block tracking-wider uppercase mb-2 flex items-center gap-1.5">
+            <div className="bg-slate-900/20 border border-slate-900 rounded-lg p-3 mt-3 tabular-nums text-xs ">
+              <span className="text-slate-500 text-xs font-semibold block mb-2 flex items-center gap-1.5">
                 <Database className="w-3.5 h-3.5 text-indigo-400" />
-                SPECTROSCOPIC CHEMICAL ANALYSIS
+                What it’s made of
                 <InfoTooltip content="Displays the chemical absorption lines detected in the atmosphere or surface reflection signature of the target." />
               </span>
               
               {/* Rainbow spectral bar with black absorption line overlays */}
-              <div className="relative w-full h-4.5 rounded overflow-hidden border border-slate-800 shadow-[inset_0_1px_3px_rgba(0,0,0,0.8)] mb-2.5">
+              <div className="relative w-full h-4.5 rounded overflow-hidden border border-slate-800 mb-2.5">
                 <div 
                   className="w-full h-full" 
                   style={{ background: spec.gradient }} 
@@ -542,7 +542,7 @@ export default function ObjectCard({ object, observer, onGenerateLog, savedLogs,
                 {spec.lines.map((linePercent, idx) => (
                   <div 
                     key={idx}
-                    className="absolute top-0 bottom-0 w-[1.5px] bg-slate-950/90 shadow-[0_0_1px_rgba(255,255,255,0.3)]"
+                    className="absolute top-0 bottom-0 w-[1.5px] bg-slate-950/90 "
                     style={{ left: `${linePercent}%` }}
                     title="Atmospheric Absorption Band"
                   />
@@ -554,7 +554,7 @@ export default function ObjectCard({ object, observer, onGenerateLog, savedLogs,
                 {spec.composition.map((comp, idx) => (
                   <div key={idx} className="bg-slate-950/45 p-1.5 rounded border border-slate-900/60 text-center flex flex-col justify-between">
                     <span className="text-slate-500 block leading-tight truncate text-xs">{comp.label}</span>
-                    <strong className="text-slate-200 mt-1 block font-bold text-sm">{comp.val}</strong>
+                    <strong className="text-slate-200 mt-1 block font-semibold text-sm">{comp.val}</strong>
                   </div>
                 ))}
               </div>
@@ -564,10 +564,10 @@ export default function ObjectCard({ object, observer, onGenerateLog, savedLogs,
 
         {/* 2. Horizon Transit Schedule Table */}
         {object && (
-          <div className="bg-slate-900/20 border border-slate-900 rounded-lg p-3 mt-3 font-mono text-xs shadow-[inset_0_1px_2px_rgba(255,255,255,0.02)]">
-            <span className="text-slate-500 text-xs font-bold block tracking-wider uppercase mb-2 flex items-center gap-1.5">
+          <div className="bg-slate-900/20 border border-slate-900 rounded-lg p-3 mt-3 tabular-nums text-xs ">
+            <span className="text-slate-500 text-xs font-semibold block mb-2 flex items-center gap-1.5">
               <Compass className="w-3.5 h-3.5 text-indigo-400" />
-              {object.type === 'satellite' ? 'UPCOMING TRANSIT PASSES' : 'CELESTIAL TRANSIT SCHEDULE'}
+              {object.type === 'satellite' ? 'Upcoming passes' : 'Celestial transit schedule'}
               <InfoTooltip content={object.type === 'satellite' ? "Calculates the next visible orbital transits of this satellite over your local observer coordinates." : "Local rise, transit (culmination peak), and set times for the current sidereal day."} />
             </span>
             
@@ -576,24 +576,24 @@ export default function ObjectCard({ object, observer, onGenerateLog, savedLogs,
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
                     <tr className="border-b border-slate-800 text-slate-500">
-                      <th className="py-1 pb-1.5 font-bold uppercase tracking-wider text-xs">AOS (UTC)</th>
-                      <th className="py-1 pb-1.5 font-bold uppercase tracking-wider text-xs">DURATION</th>
-                      <th className="py-1 pb-1.5 font-bold uppercase tracking-wider text-xs">PEAK ELEV</th>
-                      <th className="py-1 pb-1.5 font-bold uppercase tracking-wider text-xs text-right">STATUS</th>
+                      <th className="py-1 pb-1.5 font-semibold text-xs">AOS (UTC)</th>
+                      <th className="py-1 pb-1.5 font-semibold text-xs">Duration</th>
+                      <th className="py-1 pb-1.5 font-semibold text-xs">Peak elev</th>
+                      <th className="py-1 pb-1.5 font-semibold text-xs text-right">Status</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-900/40 text-slate-300">
                     {getTransitSchedule().map((pass: any, idx: number) => (
                       <tr key={idx} className="hover:bg-slate-950/30">
-                        <td className="py-1 font-bold text-indigo-400">{pass.time}</td>
+                        <td className="py-1 font-semibold text-indigo-400">{pass.time}</td>
                         <td className="py-1 text-slate-400">{pass.duration}</td>
                         <td className="py-1 text-slate-400">{pass.peak}</td>
                         <td className="py-1 text-right">
-                          <span className={`px-1.5 py-0.5 rounded-[3px] text-xs font-extrabold border ${
-                            pass.status === 'Visible' 
-                              ? 'bg-emerald-950/20 text-emerald-400 border-emerald-900/30 shadow-[0_0_6px_rgba(16,185,129,0.15)]' 
-                              : 'bg-amber-950/20 text-amber-500 border-amber-900/30'
-                          }`}>
+                          <span className={`px-1.5 py-0.5 rounded-[3px] text-xs font-semibold border ${
+ pass.status === 'Visible' 
+ ? 'bg-emerald-950/20 text-emerald-400 border-emerald-900/30 ' 
+ : 'bg-amber-950/20 text-amber-500 border-amber-900/30'
+ }`}>
                             {pass.status}
                           </span>
                         </td>
@@ -607,8 +607,8 @@ export default function ObjectCard({ object, observer, onGenerateLog, savedLogs,
                 {getTransitSchedule().map((t: any, idx: number) => (
                   <div key={idx} className="bg-slate-950/40 p-2 rounded border border-slate-900/60 flex flex-col justify-between text-center">
                     <div>
-                      <span className="text-slate-500 text-xs font-bold block leading-none uppercase">{t.type}</span>
-                      <strong className="text-slate-200 text-xs mt-1.5 block leading-none font-bold">{t.time}</strong>
+                      <span className="text-slate-500 text-xs font-semibold block leading-none ">{t.type}</span>
+                      <strong className="text-slate-200 text-xs mt-1.5 block leading-none font-semibold">{t.time}</strong>
                     </div>
                     <span className="text-slate-500 text-xs mt-1.5 leading-tight block truncate">{t.note}</span>
                   </div>
@@ -623,15 +623,15 @@ export default function ObjectCard({ object, observer, onGenerateLog, savedLogs,
         {/* Physical specs display in blank space */}
         {getPhysicalSpecs().length > 0 && (
           <div className="bg-slate-900/20 border border-slate-900 rounded-lg p-2.5 mt-3">
-            <span className="text-slate-500 text-xs font-bold block tracking-wider uppercase mb-1.5 flex items-center gap-1.5 font-mono">
-              <Database className="w-3.5 h-3.5 text-indigo-400 animate-pulse" />
-              PHYSICAL SPECS & CONSTANTS
+            <span className="text-slate-500 text-xs font-semibold block mb-1.5 flex items-center gap-1.5 tabular-nums">
+              <Database className="w-3.5 h-3.5 text-indigo-400 " />
+              Facts
             </span>
-            <div className="grid grid-cols-2 gap-2 text-xs font-mono text-slate-300">
+            <div className="grid grid-cols-2 gap-2 text-xs tabular-nums text-slate-300">
               {getPhysicalSpecs().map((spec, i) => (
                 <div key={i} className="bg-slate-950/40 p-2 rounded border border-slate-900/60 flex flex-col justify-between">
                   <div>
-                    <span className="text-slate-500 text-xs font-bold block leading-tight">{spec.label}</span>
+                    <span className="text-slate-500 text-xs font-semibold block leading-tight">{spec.label}</span>
                     <strong className="text-slate-100 text-sm mt-0.5 block leading-tight">{spec.value}</strong>
                   </div>
                   <span className="text-slate-500 text-xs mt-1 leading-tight block">{spec.desc}</span>
@@ -642,17 +642,17 @@ export default function ObjectCard({ object, observer, onGenerateLog, savedLogs,
             {/* Google Highly Rated Images call to action block */}
             <div className="mt-2.5 p-2.5 bg-indigo-950/20 border border-indigo-900/40 rounded flex items-center justify-between gap-3">
               <div className="flex flex-col">
-                <span className="text-xs font-bold text-indigo-400 tracking-wider font-mono uppercase">Google Astronomy Image Engine</span>
-                <span className="text-xs text-slate-300 font-mono mt-0.5 leading-none">Highly-rated views from Hubble, JWST, ESO</span>
+                <span className="text-xs font-semibold text-indigo-400 tabular-nums ">See real photos</span>
+                <span className="text-xs text-slate-300 tabular-nums mt-0.5 leading-none">Highly-rated views from Hubble, JWST, ESO</span>
               </div>
               <a
                 href={`https://www.google.com/search?tbm=isch&q=${encodeURIComponent(object.name + ' astrophotography high resolution hubble webb site:eso.org OR site:hubblesite.org OR site:webbtelescope.org')}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="bg-indigo-650 hover:bg-indigo-600 text-white font-mono text-xs font-bold py-1 px-2.5 rounded transition-all cursor-pointer flex items-center gap-1 uppercase tracking-wider shadow-[0_0_10px_rgba(99,102,241,0.25)]"
+                className="bg-indigo-650 hover:bg-indigo-600 text-white tabular-nums text-xs font-semibold py-1 px-2.5 rounded transition-colors cursor-pointer flex items-center gap-1 "
               >
-                <span className="text-indigo-300 font-bold">★</span>
-                <span>GOOGLE IMAGES</span>
+                <span className="text-indigo-300 font-semibold">★</span>
+                <span>Google images</span>
               </a>
             </div>
           </div>
