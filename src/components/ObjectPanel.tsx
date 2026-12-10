@@ -26,16 +26,16 @@ export const getSatelliteDecayInfo = (obj: CelestialObject) => {
   const designLife = 25;
   const remainingPercent = Math.min(100, Math.max(1, (lifetimeYears / designLife) * 100));
   
-  let risk: 'STABLE' | 'LOW' | 'MODERATE' | 'HIGH' = 'STABLE';
+  let risk: 'Stable' | 'LOW' | 'Moderate' | 'High' = 'Stable';
   let riskColor = 'text-emerald-400';
   let barColor = 'bg-emerald-500';
   
   if (altitude < 350) {
-    risk = 'HIGH';
+    risk = 'High';
     riskColor = 'text-rose-500';
-    barColor = 'bg-rose-500 animate-pulse';
+    barColor = 'bg-rose-500 ';
   } else if (altitude < 450) {
-    risk = 'MODERATE';
+    risk = 'Moderate';
     riskColor = 'text-amber-400';
     barColor = 'bg-amber-500';
   } else if (altitude < 550) {
@@ -262,85 +262,86 @@ export default function ObjectPanel({
     if (id === 'sun') return "Galactic Orbital Speed";
     if (id === 'moon') return "Mean Lunar Geocentric Speed";
     if (obj.type === 'planet') return "Mean Heliocentric Orbital Speed";
-    return "Kinetic LEO Velocity Standard";
+    return "Speed in low Earth orbit";
   };
 
   return (
     <div 
-      className="bg-slate-950/50 border border-slate-800/80 rounded-xl shadow-2xl backdrop-blur-md relative overflow-hidden flex flex-col md:flex-row h-[380px] w-full" 
+      className="bg-slate-950/50 border border-slate-800/80 rounded-xl shadow-2xl relative overflow-hidden flex flex-col md:flex-row h-[380px] w-full" 
       id="object-list-telemetry-panel"
     >
       {/* 1. Main Directory Listing Panel */}
       <div 
-        className={`flex-1 p-5 flex flex-col justify-between transition-all duration-300 ${
-          selectedObject ? 'md:pr-[370px]' : ''
-        }`}
+        className={`flex-1 p-5 flex flex-col justify-between transition-colors duration-300 ${
+ selectedObject ? 'md:pr-[370px]' : ''
+ }`}
         id="catalog-list-split-panel"
       >
-        <div>
+        <div className="@container flex flex-col flex-1 min-h-0">
           {/* Panel Header */}
           <div className="flex items-center justify-between mb-4 border-b border-slate-900 pb-2">
             <div className="flex items-center gap-2">
               <Orbit className="w-5 h-5 text-indigo-400 animate-spin-slow" />
-              <h2 className="text-xs font-bold uppercase tracking-widest text-slate-300 font-mono">
-                Observation Target List
+              <h2 className="text-xs font-semibold text-slate-300 tabular-nums">
+                Everything in the sky
               </h2>
             </div>
-            <div className="text-[10px] text-slate-500 font-mono">
-              ENTRIES: <strong className="text-indigo-400 font-bold">{filteredItems.length} / {items.length} ACTIVE</strong>
+            <div className="text-xs text-slate-500 tabular-nums">
+              Showing <strong className="text-indigo-400 font-semibold">{filteredItems.length} of {items.length}</strong>
             </div>
           </div>
 
+          <div className="flex flex-col @2xl:flex-row @2xl:items-center gap-2 mb-3">
           {/* Filters Tabs inside Panel */}
-          <div className="grid grid-cols-4 gap-1 mb-3 bg-slate-900/40 p-1 rounded-xl border border-slate-900">
+          <div className="grid grid-cols-4 gap-1 @2xl:flex-1 bg-slate-900/40 p-1 rounded-xl border border-slate-900">
             <button
               onClick={() => setActiveFilter('all')}
-              className={`py-1.5 px-1 rounded-lg font-mono text-[9px] text-center tracking-wide font-bold transition-all cursor-pointer ${
-                activeFilter === 'all' 
-                  ? 'bg-slate-800 text-indigo-300 shadow' 
-                  : 'text-slate-500 hover:text-slate-300'
-              }`}
+              className={`py-1.5 px-1 rounded-lg tabular-nums text-xs text-center font-semibold transition-colors cursor-pointer ${
+ activeFilter === 'all' 
+ ? 'bg-slate-800 text-indigo-300 shadow' 
+ : 'text-slate-500 hover:text-slate-300'
+ }`}
               id="tab-all-nodes"
             >
               ALL
             </button>
             <button
               onClick={() => setActiveFilter('planets')}
-              className={`py-1.5 px-1 rounded-lg font-mono text-[9px] text-center tracking-wide font-bold transition-all cursor-pointer ${
-                activeFilter === 'planets' 
-                  ? 'bg-slate-800 text-indigo-300 shadow' 
-                  : 'text-slate-500 hover:text-slate-300'
-              }`}
+              className={`py-1.5 px-1 rounded-lg tabular-nums text-xs text-center font-semibold transition-colors cursor-pointer ${
+ activeFilter === 'planets' 
+ ? 'bg-slate-800 text-indigo-300 shadow' 
+ : 'text-slate-500 hover:text-slate-300'
+ }`}
               id="tab-planets-nodes"
             >
-              PLANETARY
+              Planetary
             </button>
             <button
               onClick={() => setActiveFilter('constellations')}
-              className={`py-1.5 px-1 rounded-lg font-mono text-[9px] text-center tracking-wide font-bold transition-all cursor-pointer ${
-                activeFilter === 'constellations' 
-                  ? 'bg-slate-800 text-indigo-300 shadow' 
-                  : 'text-slate-500 hover:text-slate-300'
-              }`}
+              className={`py-1.5 px-1 rounded-lg tabular-nums text-xs text-center font-semibold transition-colors cursor-pointer ${
+ activeFilter === 'constellations' 
+ ? 'bg-slate-800 text-indigo-300 shadow' 
+ : 'text-slate-500 hover:text-slate-300'
+ }`}
               id="tab-constellations-nodes"
             >
-              CONSTELL
+              Constell
             </button>
             <button
               onClick={() => setActiveFilter('satellites')}
-              className={`py-1.5 px-1 rounded-lg font-mono text-[9px] text-center tracking-wide font-bold transition-all cursor-pointer ${
-                activeFilter === 'satellites' 
-                  ? 'bg-slate-800 text-indigo-300 shadow' 
-                  : 'text-slate-500 hover:text-slate-300'
-              }`}
+              className={`py-1.5 px-1 rounded-lg tabular-nums text-xs text-center font-semibold transition-colors cursor-pointer ${
+ activeFilter === 'satellites' 
+ ? 'bg-slate-800 text-indigo-300 shadow' 
+ : 'text-slate-500 hover:text-slate-300'
+ }`}
               id="tab-satellites-nodes"
             >
-              SATELLITES
+              Satellites
             </button>
           </div>
 
           {/* Search Input Filter */}
-          <div className="relative mb-3 flex items-center">
+          <div className="relative flex items-center @2xl:w-[38%]">
             <span className="absolute left-3 text-slate-500">
               <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" className="stroke-slate-500">
                 <circle cx="11" cy="11" r="8"></circle>
@@ -352,7 +353,7 @@ export default function ObjectPanel({
               placeholder="Search constellations, planets or objects..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-slate-900/40 border border-slate-900 rounded-lg py-1.5 pl-9 pr-8 text-[11px] font-mono text-slate-200 placeholder-slate-600 focus:outline-none focus:border-indigo-500/50 transition-all"
+              className="w-full bg-slate-900/40 border border-slate-900 rounded-lg py-1.5 pl-9 pr-8 text-xs tabular-nums text-slate-200 placeholder-slate-600 focus:outline-none focus:border-indigo-500/50 transition-colors"
               id="object-panel-search"
             />
             {searchQuery && (
@@ -366,11 +367,12 @@ export default function ObjectPanel({
               </button>
             )}
           </div>
+          </div>
 
           {/* Scrollable nodes list */}
-          <div className="space-y-1.5 h-[160px] overflow-y-auto pr-1">
+          <div className="grid grid-cols-1 @lg:grid-cols-2 @3xl:grid-cols-3 content-start gap-1.5 flex-1 min-h-[120px] overflow-y-auto pr-1">
             {filteredItems.length === 0 ? (
-              <div className="text-center py-10 text-slate-600 font-mono text-xs uppercase tracking-wider">
+              <div className="col-span-full text-center py-10 text-slate-600 tabular-nums text-xs ">
                 No matching targets found
               </div>
             ) : (
@@ -382,24 +384,24 @@ export default function ObjectPanel({
                   <button
                     key={item.id}
                     onClick={() => onSelectObject(item)}
-                    className={`w-full text-left p-2.5 px-3 rounded-lg border transition-all flex items-center justify-between font-mono cursor-pointer group ${
-                      isSelected
-                        ? 'bg-indigo-950/40 border-indigo-500/80 text-white shadow-lg shadow-indigo-950/25'
-                        : 'bg-slate-900/30 border-slate-900 text-slate-300 hover:bg-slate-800/40 hover:border-slate-800'
-                    }`}
+                    className={`w-full text-left p-2.5 px-3 rounded-lg border transition-colors flex items-center justify-between tabular-nums cursor-pointer group ${
+ isSelected
+ ? 'bg-indigo-950/40 border-indigo-500/80 text-white shadow-lg shadow-indigo-950/25'
+ : 'bg-slate-900/30 border-slate-900 text-slate-300 hover:bg-slate-800/40 hover:border-slate-800'
+ }`}
                     id={`panel-object-row-${item.id}`}
                   >
                     {/* Object Identification badge */}
                     <div className="flex items-center gap-2">
                       <span
-                        className="h-2.5 w-2.5 rounded-full block animate-pulse border border-white/10"
+                        className="h-2.5 w-2.5 rounded-full block border border-white/10"
                         style={{ backgroundColor: item.color }}
                       />
                       <div className="flex flex-col">
-                        <span className="text-sm font-semibold tracking-tight leading-none group-hover:text-indigo-300 transition-colors">
+                        <span className="text-sm font-semibold leading-none group-hover:text-indigo-300 transition-colors">
                           {item.name}
                         </span>
-                        <span className="text-[9px] text-slate-500 uppercase font-bold mt-1.5 leading-none">
+                        <span className="text-xs text-slate-500 font-semibold mt-1.5 leading-none">
                           {item.id === 'iss' ? 'Station (LEO)' : item.type}
                         </span>
                       </div>
@@ -409,17 +411,17 @@ export default function ObjectPanel({
                     <div className="text-right flex flex-col items-end">
                       {item.localCoordinates ? (
                         <>
-                          <span className={`text-[11px] font-bold leading-none ${isVisible ? 'text-emerald-400' : 'text-slate-500'}`}>
+                          <span className={`text-xs font-semibold leading-none ${isVisible ? 'text-emerald-400' : 'text-slate-500'}`}>
                             ALT: {item.localCoordinates.altitude >= 0 ? `+${item.localCoordinates.altitude.toFixed(0)}°` : `${item.localCoordinates.altitude.toFixed(0)}°`}
                           </span>
-                          <span className="text-[9px] text-slate-500 font-bold mt-1.5 leading-none">
+                          <span className="text-xs text-slate-500 font-semibold mt-1.5 leading-none">
                             AZ: {item.localCoordinates.azimuth.toFixed(0)}°
                           </span>
                         </>
                       ) : (
                         <>
-                          <span className="text-[11px] text-slate-700 font-bold leading-none">OUT RECV</span>
-                          <span className="text-[9px] text-slate-700 font-bold mt-1.5 leading-none">CALIBRATING</span>
+                          <span className="text-xs text-slate-700 font-semibold leading-none">Out recv</span>
+                          <span className="text-xs text-slate-700 font-semibold mt-1.5 leading-none">Calibrating</span>
                         </>
                       )}
                     </div>
@@ -431,12 +433,12 @@ export default function ObjectPanel({
         </div>
 
         {/* Auxiliary sensor telemetry lines in footer */}
-        <div className="mt-4 pt-3 border-t border-slate-900 flex items-center justify-between font-mono text-[9px] text-slate-500">
+        <div className="mt-3 pt-3 border-t border-slate-900 flex items-center justify-between tabular-nums text-xs text-slate-500">
           <div className="flex items-center gap-1">
-            <Radio className="w-3.5 h-3.5 text-slate-600 animate-pulse" />
-            <span>SPECTRAL DECODER FEED</span>
+            <Radio className="w-3.5 h-3.5 text-slate-600 " />
+            <span>Positions update live</span>
           </div>
-          <span className="text-emerald-500/80 uppercase font-bold">● LINK ESTABLISHED</span>
+          <span className="text-emerald-500/80 font-semibold">● Live</span>
         </div>
       </div>
 
@@ -449,16 +451,16 @@ export default function ObjectPanel({
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: '100%', opacity: 0.8 }}
             transition={{ type: 'spring', damping: 28, stiffness: 220 }}
-            className="absolute right-0 top-0 h-full w-full md:w-[360px] bg-slate-950/98 border-t md:border-t-0 md:border-l border-slate-800/80 z-20 p-5 flex flex-col justify-between shadow-[-12px_0_30px_rgba(0,0,0,0.7)] backdrop-blur-xl"
+            className="absolute right-0 top-0 h-full w-full md:w-[360px] bg-slate-950/98 border-t md:border-t-0 md:border-l border-slate-800/80 z-20 p-5 flex flex-col justify-between overflow-y-auto"
             id="sliding-telemetry-side-panel"
           >
             <div>
               {/* Sliding Header */}
               <div className="flex items-center justify-between mb-3 border-b border-slate-905 pb-2">
                 <div className="flex items-center gap-2">
-                  <Activity className="w-4 h-4 text-emerald-400 animate-pulse" />
-                  <span className="text-[10px] font-mono font-bold tracking-widest text-[#10b981] uppercase">
-                    Target Lock Identified
+                  <Activity className="w-4 h-4 text-emerald-400 " />
+                  <span className="text-xs tabular-nums font-semibold text-[#10b981] ">
+                    Selected
                   </span>
                 </div>
                 <button
@@ -478,10 +480,10 @@ export default function ObjectPanel({
                   style={{ backgroundColor: selectedObject.color }}
                 />
                 <div className="flex-1">
-                  <h3 className="text-sm font-bold text-slate-100 font-mono tracking-tight leading-snug">
+                  <h3 className="text-sm font-semibold text-slate-100 tabular-nums leading-snug">
                     {selectedObject.name}
                   </h3>
-                  <div className="flex items-center gap-1.5 mt-1 font-mono text-[9px] font-bold text-slate-500 uppercase">
+                  <div className="flex items-center gap-1.5 mt-1 tabular-nums text-xs font-semibold text-slate-500 ">
                     <span>ID: {selectedObject.id}</span>
                     <span>•</span>
                     <span className="text-indigo-400">{selectedObject.type}</span>
@@ -502,7 +504,7 @@ export default function ObjectPanel({
                         src={`/assets/constellations/${selectedObject.id}.png`}
                         alt={`${selectedObject.name} mythological figure representation`}
                         referrerPolicy="no-referrer"
-                        className="h-24 w-auto object-contain z-10 filter brightness-90 contrast-110 drop-shadow-[0_0_12px_rgba(34,211,238,0.3)] group-hover/img:scale-105 transition duration-300"
+                        className="h-24 w-auto object-contain z-10 filter brightness-90 contrast-110 group-hover/img:scale-105 transition duration-300"
                         onError={(e) => {
                           (e.target as HTMLElement).style.display = 'none';
                           const fallbackDiv = document.getElementById(`fallback-img-block-${selectedObject.id}`);
@@ -516,83 +518,83 @@ export default function ObjectPanel({
                         className="absolute inset-0 flex flex-col items-center justify-center p-3 text-center border-dashed border-slate-800/50"
                         style={{ display: 'none' }}
                       >
-                        <Compass className="w-6 h-6 text-cyan-400 opacity-60 animate-pulse mb-1" />
-                        <span className="text-[10px] font-mono text-cyan-300 tracking-wider">
+                        <Compass className="w-6 h-6 text-cyan-400 opacity-60 mb-1" />
+                        <span className="text-xs tabular-nums text-cyan-300 ">
                           [ VECTOR MAP: {selectedObject.abbreviation?.toUpperCase()} ]
                         </span>
-                        <span className="text-[8px] text-slate-500 font-mono mt-0.5 uppercase tracking-tight">
+                        <span className="text-xs text-slate-500 tabular-nums mt-0.5 ">
                           Illustration Loader Fallback Active
                         </span>
                       </div>
                     </div>
 
                     {/* Metadata responsive grid layout */}
-                    <div className="grid grid-cols-2 gap-2 font-mono">
+                    <div className="grid grid-cols-2 gap-2 tabular-nums">
                       <div className="bg-slate-900/40 border border-slate-900 p-2 rounded-lg flex flex-col justify-between text-left">
-                        <span className="text-slate-500 text-[8px] font-bold uppercase tracking-wide block">
+                        <span className="text-slate-500 text-xs font-semibold block">
                           Abbreviation
                         </span>
-                        <span className="text-xs font-bold block mt-1.5 text-cyan-400">
+                        <span className="text-xs font-semibold block mt-1.5 text-cyan-400">
                           {selectedObject.abbreviation || 'N/A'}
                         </span>
                       </div>
                       <div className="bg-slate-900/40 border border-slate-900 p-2 rounded-lg flex flex-col justify-between text-left">
-                        <span className="text-slate-500 text-[8px] font-bold uppercase tracking-wide block">
+                        <span className="text-slate-500 text-xs font-semibold block">
                           Brightest Key Star
                         </span>
-                        <span className="text-xs font-bold block mt-1.5 text-emerald-400">
+                        <span className="text-xs font-semibold block mt-1.5 text-emerald-400">
                           {selectedObject.brightestStar || 'N/A'}
                         </span>
                       </div>
                     </div>
 
                     {/* Technical coordinate standards catalog specs */}
-                    <div className="bg-slate-900/40 border border-slate-900 p-2.5 rounded-lg font-mono text-[9px] leading-relaxed">
+                    <div className="bg-slate-900/40 border border-slate-900 p-2.5 rounded-lg tabular-nums text-xs leading-relaxed">
                       <div className="flex justify-between items-center py-1 border-b border-slate-950">
-                        <span className="text-slate-500 uppercase font-bold">Catalog Class</span>
-                        <span className="text-slate-300 font-bold">Astronomical Constellation</span>
+                        <span className="text-slate-500 font-semibold">Catalog Class</span>
+                        <span className="text-slate-300 font-semibold">Astronomical Constellation</span>
                       </div>
                       <div className="flex justify-between items-center py-1">
-                        <span className="text-slate-500 uppercase font-bold">Hemisphere</span>
-                        <span className="text-indigo-400 font-bold">Equatorial & Celestial Northern</span>
+                        <span className="text-slate-500 font-semibold">Hemisphere</span>
+                        <span className="text-indigo-400 font-semibold">Equatorial & Celestial Northern</span>
                       </div>
                     </div>
                   </div>
 
                   {/* Description space */}
-                  <p className="text-slate-400 text-[10px] leading-relaxed tracking-wide italic font-sans border-l-2 border-cyan-500/50 pl-2.5 py-0.5 mt-3">
+                  <p className="text-slate-400 text-xs leading-relaxed italic font-sans border-l-2 border-cyan-500/50 pl-2.5 py-0.5 mt-3">
                     {selectedObject.description}
                   </p>
                 </div>
               ) : (
                 <>
-                  <div className="grid grid-cols-2 gap-2.5 mb-3 font-mono">
+                  <div className="grid grid-cols-2 gap-2.5 mb-3 tabular-nums">
                     {/* Altitude (Elevation) */}
                     <div className="bg-slate-900/60 border border-slate-900 p-2.5 rounded-lg flex flex-col justify-between">
-                      <span className="text-slate-500 text-[8px] font-bold tracking-wide uppercase block">
+                      <span className="text-slate-500 text-xs font-semibold block">
                         Elevation (ALT)
                       </span>
-                      <span className={`text-xs font-bold block mt-1.5 ${(selectedObject.localCoordinates?.altitude || 0) > 0 ? "text-emerald-400" : "text-slate-500"}`}>
+                      <span className={`text-xs font-semibold block mt-1.5 ${(selectedObject.localCoordinates?.altitude || 0) > 0 ? "text-emerald-400" : "text-slate-500"}`}>
                         {selectedObject.localCoordinates?.altitude != null 
                           ? `${selectedObject.localCoordinates.altitude.toFixed(3)}°` 
                           : 'N/A'}
                       </span>
-                      <span className="text-[8px] font-semibold text-slate-600 block mt-1">
-                        {(selectedObject.localCoordinates?.altitude || 0) > 0 ? "★ OVERHEAD VIEW" : "☁ BACKGROUND (BELOW)"}
+                      <span className="text-xs font-semibold text-slate-600 block mt-1">
+                        {(selectedObject.localCoordinates?.altitude || 0) > 0 ? "Above the horizon" : "Below the horizon"}
                       </span>
                     </div>
 
                     {/* Azimuth (Bearing) */}
                     <div className="bg-slate-900/60 border border-slate-900 p-2.5 rounded-lg flex flex-col justify-between">
-                      <span className="text-slate-500 text-[8px] font-bold tracking-wide uppercase block">
+                      <span className="text-slate-500 text-xs font-semibold block">
                         Bearing (AZ)
                       </span>
-                      <p className="text-xs font-bold text-slate-200 block mt-1.5">
+                      <p className="text-xs font-semibold text-slate-200 block mt-1.5">
                         {selectedObject.localCoordinates?.azimuth != null 
                           ? `${selectedObject.localCoordinates.azimuth.toFixed(2)}°` 
                           : 'N/A'}
                       </p>
-                      <p className="text-[8px] font-bold text-indigo-430 block mt-1 uppercase">
+                      <p className="text-xs font-semibold text-indigo-430 block mt-1 ">
                         DIR: {selectedObject.localCoordinates?.azimuth != null 
                           ? `${getCardinalDirection(selectedObject.localCoordinates.azimuth)}` 
                           : 'N/A'}
@@ -603,21 +605,21 @@ export default function ObjectPanel({
                     {selectedObject && getVelocity(selectedObject) !== null && (
                       <div className="bg-emerald-950/20 border border-emerald-500/10 p-2.5 rounded-lg col-span-2 flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <Gauge className="w-4 h-4 text-emerald-400 animate-pulse" />
+                          <Gauge className="w-4 h-4 text-emerald-400 " />
                           <div className="flex flex-col">
-                            <span className="text-slate-500 text-[8px] font-bold tracking-wide uppercase leading-none">
-                              Calculated Orbital Velocity
+                            <span className="text-slate-500 text-xs font-semibold leading-none">
+                              Orbital speed
                             </span>
-                            <span className="text-slate-400 text-[9px] uppercase font-bold mt-1 tracking-tight leading-none">
+                            <span className="text-slate-400 text-xs font-semibold mt-1 leading-none">
                               {getVelocitySubtitle(selectedObject)}
                             </span>
                           </div>
                         </div>
                         <div className="text-right">
-                          <div className="text-xs font-bold text-emerald-400">
+                          <div className="text-xs font-semibold text-emerald-400">
                             {getVelocity(selectedObject)?.toLocaleString()} km/h
                           </div>
-                          <div className="text-[8px] text-slate-500 mt-0.5">
+                          <div className="text-xs text-slate-500 mt-0.5">
                             ~{((getVelocity(selectedObject) || 0) / 3600).toFixed(2)} km/s
                           </div>
                         </div>
@@ -626,21 +628,21 @@ export default function ObjectPanel({
                   </div>
 
                   {/* Dense technical telemetry tabular view */}
-                  <div className="border border-slate-800/80 rounded-lg overflow-hidden font-mono text-[9px] mb-3">
+                  <div className="border border-slate-800/80 rounded-lg overflow-hidden tabular-nums text-xs mb-3">
                     <div className="bg-slate-900/40 px-2 py-1.5 border-b border-slate-850 flex items-center justify-between">
-                      <span className="text-[8.5px] text-indigo-400 font-bold uppercase tracking-wider">TECHNICAL TELEMETRY MATRIX</span>
-                      <span className="text-[7.5px] text-slate-500 font-semibold">[SGP4 SOLVER ACTIVE]</span>
+                      <span className="text-[8.5px] text-indigo-400 font-semibold ">Orbit details</span>
+                      <span className="text-[7.5px] text-slate-500 font-semibold">[SGP4 solver active]</span>
                     </div>
                     <table className="w-full text-left border-collapse">
                       <tbody>
                         <tr className="border-b border-slate-900/60 hover:bg-slate-900/15">
-                          <td className="px-2.5 py-1.5 text-slate-500 font-bold uppercase w-1/2">Epoch ID / Ref</td>
+                          <td className="px-2.5 py-1.5 text-slate-500 font-semibold w-1/2">Epoch ID / Ref</td>
                           <td className="px-2.5 py-1.5 text-slate-200 font-semibold text-right">
                             {selectedObject.type === 'satellite' ? "UTC 2026-175.12" : "J2000.0 Reference"}
                           </td>
                         </tr>
                         <tr className="border-b border-slate-900/60 hover:bg-slate-900/15">
-                          <td className="px-2.5 py-1.5 text-slate-500 font-bold uppercase">Orbital Period</td>
+                          <td className="px-2.5 py-1.5 text-slate-500 font-semibold ">Orbital Period</td>
                           <td className="px-2.5 py-1.5 text-slate-200 font-semibold text-right">
                             {selectedObject.type === 'satellite' 
                               ? (selectedObject.id === 'iss' ? "92m 50s" : "98m 12s") 
@@ -648,7 +650,7 @@ export default function ObjectPanel({
                           </td>
                         </tr>
                         <tr className="border-b border-slate-900/60 hover:bg-slate-900/15">
-                          <td className="px-2.5 py-1.5 text-slate-500 font-bold uppercase">Semi-Major Axis</td>
+                          <td className="px-2.5 py-1.5 text-slate-500 font-semibold ">Semi-Major Axis</td>
                           <td className="px-2.5 py-1.5 text-slate-200 font-semibold text-right">
                             {selectedObject.type === 'satellite' 
                               ? (selectedObject.id === 'iss' ? "6,792 km" : "6,921 km") 
@@ -656,7 +658,7 @@ export default function ObjectPanel({
                           </td>
                         </tr>
                         <tr className="border-b border-slate-900/60 hover:bg-slate-900/15">
-                          <td className="px-2.5 py-1.5 text-slate-500 font-bold uppercase">Inclination</td>
+                          <td className="px-2.5 py-1.5 text-slate-500 font-semibold ">Inclination</td>
                           <td className="px-2.5 py-1.5 text-slate-200 font-semibold text-right">
                             {selectedObject.type === 'satellite' 
                               ? (selectedObject.id === 'iss' ? "51.64°" : "97.50°") 
@@ -664,7 +666,7 @@ export default function ObjectPanel({
                           </td>
                         </tr>
                         <tr className="hover:bg-slate-900/15">
-                          <td className="px-2.5 py-1.5 text-slate-500 font-bold uppercase">Eccentricity</td>
+                          <td className="px-2.5 py-1.5 text-slate-500 font-semibold ">Eccentricity</td>
                           <td className="px-2.5 py-1.5 text-slate-200 font-semibold text-right">
                             {selectedObject.type === 'satellite' ? "0.00029 (Circ)" : getPlanetaryEccentricity(selectedObject.id)}
                           </td>
@@ -672,13 +674,13 @@ export default function ObjectPanel({
                         {selectedObject.type === 'satellite' && (
                           <>
                             <tr className="border-t border-slate-900/60 hover:bg-slate-900/15">
-                              <td className="px-2.5 py-1.5 text-slate-500 font-bold uppercase">Decay / Re-entry Risk</td>
-                              <td className={`px-2.5 py-1.5 font-bold text-right ${getSatelliteDecayInfo(selectedObject).riskColor}`}>
+                              <td className="px-2.5 py-1.5 text-slate-500 font-semibold ">Decay / Re-entry Risk</td>
+                              <td className={`px-2.5 py-1.5 font-semibold text-right ${getSatelliteDecayInfo(selectedObject).riskColor}`}>
                                 {getSatelliteDecayInfo(selectedObject).risk} ({getSatelliteDecayInfo(selectedObject).lifetimeYears})
                               </td>
                             </tr>
                             <tr className="border-t border-slate-900/60 hover:bg-slate-900/15">
-                              <td className="px-2.5 py-1.5 text-slate-500 font-bold uppercase">Decay Rate (Drag)</td>
+                              <td className="px-2.5 py-1.5 text-slate-500 font-semibold ">Decay Rate (Drag)</td>
                               <td className="px-2.5 py-1.5 text-slate-200 font-semibold text-right">
                                 {getSatelliteDecayInfo(selectedObject).decayRate}
                               </td>
@@ -691,25 +693,25 @@ export default function ObjectPanel({
 
                   {selectedObject.type === 'satellite' && (
                     <div className="bg-slate-950/80 border border-slate-900 rounded-lg p-2.5 mb-3.5 space-y-1.5">
-                      <div className="flex justify-between items-center text-[8.5px] font-mono font-bold uppercase tracking-wider">
+                      <div className="flex justify-between items-center text-[8.5px] tabular-nums font-semibold ">
                         <span className="text-slate-400">Relative Orbital Lifespan Progress</span>
                         <span className={getSatelliteDecayInfo(selectedObject).riskColor}>{getSatelliteDecayInfo(selectedObject).lifetimeYears} remaining</span>
                       </div>
                       <div className="w-full bg-slate-900 h-2 rounded-full overflow-hidden border border-slate-800">
                         <div 
-                          className={`h-full transition-all duration-1000 ${getSatelliteDecayInfo(selectedObject).barColor}`} 
+                          className={`h-full transition-colors duration-1000 ${getSatelliteDecayInfo(selectedObject).barColor}`} 
                           style={{ width: `${getSatelliteDecayInfo(selectedObject).remainingPercent}%` }}
                         />
                       </div>
-                      <div className="flex justify-between text-[7px] font-mono text-slate-600 font-bold">
-                        <span>DECAY ZONE (ENTRY)</span>
-                        <span>STABLE LEO TARGET</span>
+                      <div className="flex justify-between text-[7px] tabular-nums text-slate-600 font-semibold">
+                        <span>Decay zone (entry)</span>
+                        <span>Stable LEO target</span>
                       </div>
                     </div>
                   )}
 
                   {/* Description Block */}
-                  <p className="text-slate-400 text-[10px] leading-relaxed tracking-wide italic font-sans border-l border-indigo-500/50 pl-2.5 py-0.5">
+                  <p className="text-slate-400 text-xs leading-relaxed italic font-sans border-l border-indigo-500/50 pl-2.5 py-0.5">
                     {selectedObject.description}
                   </p>
                 </>
@@ -719,7 +721,7 @@ export default function ObjectPanel({
             {/* Quick action button inside drawer to disconnect telemetry */}
             <button
               onClick={() => onSelectObject(null as any)}
-              className="w-full bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white transition font-mono text-[9px] py-1.5 rounded border border-slate-800/60 uppercase font-bold tracking-widest cursor-pointer mt-4"
+              className="w-full bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white transition tabular-nums text-xs py-1.5 rounded border border-slate-800/60 font-semibold cursor-pointer mt-4"
               id="disconnect-feed-action-btn"
             >
               Disconnect Target Feed
