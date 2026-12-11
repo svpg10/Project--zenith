@@ -1,12 +1,12 @@
 # Zenith
 
-**See what is over your head right now: the space station, satellites, planets and bright stars, from anywhere on Earth.**
+**A live 3D sky map that shows what is over your head right now, for anyone who looks up and wonders what that light is.**
 
-Zenith puts a live 3D Earth in your browser with the International Space Station on it, works out what is above your horizon at this minute, and tells you whether tonight is worth going outside for. Pick a spot on the globe and the sky chart, the passes and the seeing forecast all follow you there.
+Zenith puts the International Space Station, the planets, the bright stars and the constellations on a 3D Earth and a sky chart for the exact spot where you are standing. It works out what is above your horizon at this minute and tells you whether tonight is worth going outside for. Built with React 19, Vite, TypeScript, Tailwind CSS, three.js, astronomy-engine and satellite.js, with a small Express server for the API routes. No database, no accounts, no tracking.
 
-**Live site: [svpg10.github.io/Project--zenith](https://svpg10.github.io/Project--zenith/)**
+> **Only the ISS position is live.** The other satellites move along modelled orbits, and the ISS is propagated from fixed orbital elements that drift over time. Use Zenith to learn the sky, not to point a telescope at a satellite.
 
-> **Only the ISS position is live.** The other satellites move along modelled orbits, and the ISS itself is propagated from fixed orbital elements that drift over time. Use Zenith to learn the sky, not to point a telescope at a satellite.
+![Zenith home page](docs/screenshot.png)
 
 ## Contents
 
@@ -20,101 +20,87 @@ Zenith puts a live 3D Earth in your browser with the International Space Station
 
 ## Why it exists
 
-Most sky apps either show a flat star map or a wall of orbital numbers. Zenith starts from the question people actually ask when they look up, *what is that, and can I see it tonight?*, and answers it on a globe you can spin, with plain words instead of jargon.
+Most sky apps show either a flat star map or a wall of orbital numbers. Zenith starts from the question people actually ask when they look up: what is that, and can I see it tonight? It answers on a globe you can spin, in plain words instead of jargon.
 
 ## What you can do
 
-| Part | What it answers |
+| Page | What it answers |
 |---|---|
-| Landing page | Where the ISS is right now, on an evenly lit 3D Earth you can drag |
-| 3D globe | The selected object and its orbit; click the Earth to stand anywhere |
-| Sunlight on/off | Real day and night with city lights, or the whole Earth evenly lit |
-| Time travel | The sky up to 12 hours back or ahead, plus pause, 10× and warp speeds |
-| Selected object | Bearing, elevation, ground track, speed, passes and facts for what you follow |
-| Everything in the sky | Every planet, constellation and satellite, with its altitude and bearing |
-| Sky chart | A planisphere of your sky, with light-pollution (Bortle) and display controls |
-| About this object | A short summary from Wikipedia, with the key facts first |
-| Tonight's seeing | Seeing, limiting magnitude and twinkle, from live temperature and humidity |
-| Where you're standing | Search by coordinates, use your location or jump to a famous observatory |
-| Night vision | Turns the screen red to keep your eyes adjusted to the dark |
+| Home (`/`) | Where is the space station right now? |
+| 3D globe | Where is the object I follow, and what does its orbit look like? Click the Earth to stand anywhere |
+| Sunlight on/off | Where is it day and night right now, or show the whole Earth evenly lit |
+| Time travel | What will the sky look like up to 12 hours ahead, or what did it look like 12 hours ago? |
+| Selected object | Which way do I look, how high, how fast is it going, and when does it pass next? |
+| Everything in the sky | Which planets, constellations and satellites are up, and where? |
+| Sky chart | What does my whole sky look like, and how much does light pollution hide? |
+| About this object | What is it? The key facts first, the rest one click away |
+| Tonight's seeing | Is tonight steady and dark enough to bother going out? |
+| Where you're standing | How do I move to a city, coordinates or a famous observatory? |
+
+![The sky map](docs/screenshot-map.png)
 
 ## Quick start
 
-Needs Node.js 20 or newer.
+Requires Node.js 20 or newer.
 
 ```bash
 git clone https://github.com/svpg10/Project--zenith.git
 cd Project--zenith
 npm install
-cp .env.example .env    # optional: add a Wikipedia contact and API keys
-npm run dev             # open http://localhost:3000
+npm run dev
+# open http://localhost:3000
 ```
-
-Set `PORT` to run on another port, for example `PORT=4321 npm run dev`.
 
 Other commands:
 
 | Command | What it does |
 |---|---|
-| `npm run lint` | Type-checks the project with `tsc --noEmit` |
-| `npm run build` | Builds the site into `dist/` and bundles the server to `dist/server.cjs` |
+| `npm run lint` | Type-checks the project |
+| `npm run build` | Builds the site and bundles the server into `dist/` |
 | `npm start` | Runs the built server |
 
-Settings in `.env` (all optional):
-
-| Variable | Used for |
-|---|---|
-| `WIKI_CONTACT` | A contact Wikipedia asks API clients to send in the User-Agent |
-| `OPENWEATHER_API_KEY` | OpenWeatherMap; without it Zenith uses the free Open-Meteo API |
-| `GEMINI_API_KEY` | AI observation notes; the app works without it |
-| `PORT` | Server port, default 3000 |
-
-### Deploying
-
-Every push to `main` builds the site and publishes it to GitHub Pages through `.github/workflows/deploy.yml`. Pages has no server, so that build calls Open-Meteo and Wikipedia straight from the browser and works out positions in the page. To run the full version with the API routes, use `npm run build` and `npm start` on any Node host.
+All settings are optional. Copy `.env.example` to `.env` to set a Wikipedia contact (`WIKI_CONTACT`), an OpenWeatherMap key, a Gemini key for AI notes, or the port.
 
 ## How the sky stays accurate
 
-- Planet, Sun and Moon positions, rise and set times come from [astronomy-engine](https://github.com/cosinekitty/astronomy).
+- Sun, Moon and planet positions, and rise and set times, come from [astronomy-engine](https://github.com/cosinekitty/astronomy).
 - The ISS is propagated with SGP4 through [satellite.js](https://github.com/shashwatak/satellite-js).
-- The day and night line on the globe uses the real subsolar point for the current time, checked against astronomy-engine.
-- Weather for the seeing forecast comes from [Open-Meteo](https://open-meteo.com) unless an OpenWeatherMap key is set.
-- Object summaries come from the Wikipedia REST API; when it has nothing, Zenith shows its own built-in facts.
+- The day and night line on the globe uses the real subsolar point for the current time.
+- The seeing forecast uses live temperature, humidity and cloud cover from [Open-Meteo](https://open-meteo.com), or OpenWeatherMap when a key is set.
+- Object summaries come from the Wikipedia REST API. When Wikipedia has nothing, Zenith shows its own built-in facts.
 - Earth imagery is NASA Blue Marble and Black Marble, with terrain and water maps from the [three-globe](https://github.com/vasturiano/three-globe) examples.
 
 ## Project structure
 
 ```
-server.ts                Express server: API routes plus Vite in development
-api/                     Serverless versions of the intel and weather routes
-lib/                     Server-side astronomy and satellite maths
-public/textures/         Earth day, night, terrain and water maps
+server.ts              Express server: API routes, plus Vite in development
+api/                   Serverless versions of the intel and weather routes
+lib/                   Server-side astronomy and satellite maths
+public/textures/       Earth day, night, terrain and water maps
+docs/                  Screenshots for this README
 src/
-  main.tsx               Routing: landing page at /, the sky map at /app
-  Landing.tsx            Landing page with the live 3D Earth
-  App.tsx                The sky map: globe stage, panels and clock
-  components/
-    Globe3D.tsx          three.js Earth, stars, selected orbit, sunlight switch
-    SkyView.tsx          Planisphere sky chart
-    ObjectCard.tsx       Details for the selected object
-    ObjectPanel.tsx      Everything in the sky
-    FunFactPanel.tsx     About this object
-    AtmosphericSuitability.tsx   Tonight's seeing
-    SearchBar.tsx        Where you're standing
-  lib/                   Client-side sky maths and catalogs
-  index.css              Palette, type and motion
+  main.tsx             Routing: home at /, the sky map at /app
+  Landing.tsx          Home page with the live 3D Earth
+  App.tsx              The sky map: globe, panels and clock
+  components/          Globe3D, SkyView, ObjectCard, ObjectPanel, FunFactPanel,
+                       AtmosphericSuitability, SearchBar
+  lib/                 Client-side sky maths and catalogs
+  index.css            Colours, type and motion
 ```
 
 ## Status and limits
 
 - Satellites other than the ISS follow modelled orbits, not live tracking data.
 - The ISS orbital elements are fixed in the code and need refreshing to stay accurate.
-- The 3D globe is about 150 KB gzipped and loads only when it is shown.
-- Before putting this online: the API routes have no rate limiting, and the AI notes endpoint can be called by anyone, so it needs protecting first.
-- The flat Leaflet map (`src/components/Globe.tsx`) is no longer used and can be removed.
+- The API routes have no rate limiting, and the AI notes endpoint is open to anyone who can reach the server. Protect both before hosting it publicly.
+- The flat map (`src/components/Globe.tsx`) and the challenge panel (`src/components/ObservationControlHub.tsx`) are no longer used.
 
 ## Contributing
 
-Issues and pull requests are welcome. Run `npm run lint` before opening a pull request, and check the page at phone width as well as desktop.
+Issues and pull requests are welcome. Run `npm run lint` before opening a pull request, and check the page at phone width as well as on desktop.
+
+## License
+
+No license has been chosen yet, so all rights are reserved until one is added.
 
 Made by [SVPG](https://github.com/svpg10).
