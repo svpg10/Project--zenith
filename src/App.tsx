@@ -194,9 +194,23 @@ export default function App() {
     let active = true;
     const fetchWeather = async () => {
       try {
-        const res = await fetch(`/api/weather?lat=${globalObserverLocation.lat}&lng=${globalObserverLocation.lng}`);
-        if (res.ok && active) {
-          const data = await res.json();
+        const { lat, lng } = globalObserverLocation;
+        let data: { cloudCover?: number; temperature?: number; humidity?: number } | null = null;
+        try {
+          if (!import.meta.env.VITE_STATIC) {
+            const res = await fetch(`/api/weather?lat=${lat}&lng=${lng}`);
+            if (res.ok) data = await res.json();
+          }
+        } catch {}
+        // no server (GitHub Pages): ask Open-Meteo directly, it allows browser requests
+        if (!data) {
+          const om = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,relative_humidity_2m,cloud_cover`);
+          if (om.ok) {
+            const c = (await om.json()).current ?? {};
+            data = { cloudCover: c.cloud_cover, temperature: c.temperature_2m, humidity: c.relative_humidity_2m };
+          }
+        }
+        if (data && active) {
           if (typeof data.cloudCover === 'number') {
             setCloudCover(data.cloudCover);
           }
@@ -519,7 +533,7 @@ export default function App() {
           <span className="shooting-star" aria-hidden="true" />
 
           <div className="pointer-events-none absolute inset-x-0 top-0 lg:right-[420px] xl:right-[460px] px-4 pt-6 flex flex-col items-center text-center gap-2">
-            <a href="/" className="pointer-events-auto flex items-center gap-2" aria-label="Zenith home">
+            <a href={import.meta.env.BASE_URL} className="pointer-events-auto flex items-center gap-2" aria-label="Zenith home">
               <ZenithMark size={34} />
               <span className="font-display text-[30px] leading-none font-semibold">zenith</span>
             </a>
@@ -689,7 +703,7 @@ export default function App() {
       <footer className="px-4 md:px-8 py-5 border-t-2 border-line text-sm text-haze">
         <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
           <span>Observing from {observer.name}</span>
-          <span>© {new Date().getFullYear()} Zenith. <a href="/" className="underline decoration-2 underline-offset-4 hover:text-chalk">About</a></span>
+          <span>© {new Date().getFullYear()} Zenith. <a href={import.meta.env.BASE_URL} className="underline decoration-2 underline-offset-4 hover:text-chalk">About</a></span>
         </div>
       </footer>
     </div>

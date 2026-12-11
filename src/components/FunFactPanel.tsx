@@ -74,15 +74,17 @@ export default function FunFactPanel({ object, savedLogs, onGenerateLog }: FunFa
     setErrorStatus(null);
     
     try {
-      const response = await fetch(`/api/intel?name=${encodeURIComponent(object.name)}`);
-
-      if (!response.ok) {
-        onGenerateLog(object, getScientificFallbackFact(object.name), 'static_fallback');
+      const response = import.meta.env.VITE_STATIC ? null : await fetch(`/api/intel?name=${encodeURIComponent(object.name)}`).catch(() => null);
+      if (response?.ok) {
+        const data = await response.json();
+        onGenerateLog(object, data.content, data.generationType || 'intel');
         return;
       }
-
-      const data = await response.json();
-      onGenerateLog(object, data.content, data.generationType || 'intel');
+      // no server (GitHub Pages): Wikipedia's summary API allows browser requests
+      const title = object.name.replace(/\s*\(.*\)\s*$/, '').trim();
+      const wiki = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`).catch(() => null);
+      const extract = wiki?.ok ? (await wiki.json()).extract : null;
+      onGenerateLog(object, extract || getScientificFallbackFact(object.name), extract ? 'zenith' : 'static_fallback');
     } catch (err: any) {
       console.error(err);
       onGenerateLog(object, getScientificFallbackFact(object.name), 'static_fallback');
