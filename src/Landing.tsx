@@ -93,7 +93,7 @@ export default function Landing() {
 
         <p className="relative z-10 px-5 md:px-10 pb-6 text-sm text-haze pointer-events-none">
           <span className="max-w-[1320px] mx-auto block lg:text-right">
-            Live at {utc(new Date(now))}. Daylight, city lights and the stars are where they are right now. Drag to spin.
+            Live at {utc(new Date(now))}. The space station and the stars are where they are right now. Drag to spin.
           </span>
         </p>
       </section>
