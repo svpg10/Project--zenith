@@ -114,10 +114,10 @@ export default function Globe3D({ time, observer, sats, selectedId, onSelectSat,
 
     // Earth
     const loader = new THREE.TextureLoader();
-    const dayTex = loader.load('/textures/earth-blue-marble.jpg');
-    const nightTex = loader.load('/textures/earth-night.jpg');
-    const bumpTex = loader.load('/textures/earth-topology.png');
-    const waterTex = loader.load('/textures/earth-water.png');
+    const dayTex = loader.load(import.meta.env.BASE_URL + 'textures/earth-blue-marble.jpg');
+    const nightTex = loader.load(import.meta.env.BASE_URL + 'textures/earth-night.jpg');
+    const bumpTex = loader.load(import.meta.env.BASE_URL + 'textures/earth-topology.png');
+    const waterTex = loader.load(import.meta.env.BASE_URL + 'textures/earth-water.png');
     dayTex.colorSpace = nightTex.colorSpace = THREE.SRGBColorSpace;
     dayTex.anisotropy = nightTex.anisotropy = 4;
     const earthMat = new THREE.ShaderMaterial({ uniforms: { dayTex: { value: dayTex }, nightTex: { value: nightTex }, bumpTex: { value: bumpTex }, waterTex: { value: waterTex }, sunDir: { value: new THREE.Vector3(1, 0, 0) }, useSun: { value: 1 } }, vertexShader: earthVert, fragmentShader: earthFrag });

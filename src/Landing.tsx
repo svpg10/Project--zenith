@@ -62,11 +62,11 @@ export default function Landing() {
 
         <header className="relative z-10 px-5 md:px-10 py-5">
           <nav className="max-w-[1320px] mx-auto flex items-center justify-between">
-            <a href="/" className="flex items-center gap-2" aria-label="Zenith home">
+            <a href={import.meta.env.BASE_URL} className="flex items-center gap-2" aria-label="Zenith home">
               <ZenithMark size={34} />
               <span className="font-display text-[26px] font-semibold">zenith</span>
             </a>
-            <a href="/app" className="text-sm font-semibold underline decoration-yolk decoration-2 underline-offset-[6px] hover:text-yolk transition-colors">Open the sky map</a>
+            <a href={`${import.meta.env.BASE_URL}app`} className="text-sm font-semibold underline decoration-yolk decoration-2 underline-offset-[6px] hover:text-yolk transition-colors">Open the sky map</a>
           </nav>
         </header>
 
@@ -80,7 +80,7 @@ export default function Landing() {
                 Zenith shows the planets, bright stars and the space station over the spot where you’re standing, and tells you whether tonight is worth going outside for.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-4">
-                <a href="/app" className="zbtn zbtn-yolk text-base">Open the sky map</a>
+                <a href={`${import.meta.env.BASE_URL}app`} className="zbtn zbtn-yolk text-base">Open the sky map</a>
                 <button onClick={useMyLocation} disabled={locating} className="zbtn zbtn-ghost text-base cursor-pointer disabled:opacity-60">
                   <LocateFixed className="w-4 h-4" />
                   {locating ? 'Finding you…' : 'Fly to my location'}
@@ -126,7 +126,7 @@ export default function Landing() {
       <section className="px-5 md:px-10 pb-20">
         <div className="max-w-[1320px] mx-auto rounded-[28px] bg-yolk text-night border-2 border-shade shadow-[6px_6px_0_#000] px-6 md:px-12 py-10 md:py-14 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <h2 className="font-display text-3xl md:text-5xl font-semibold leading-tight max-w-[18ch]">Clear sky tonight? Find out in a second.</h2>
-          <a href="/app" className="zbtn bg-night text-chalk text-base self-start md:self-auto">Open the sky map</a>
+          <a href={`${import.meta.env.BASE_URL}app`} className="zbtn bg-night text-chalk text-base self-start md:self-auto">Open the sky map</a>
         </div>
       </section>
 
