@@ -4,6 +4,8 @@
 
 Zenith puts a live 3D Earth in your browser with the International Space Station on it, works out what is above your horizon at this minute, and tells you whether tonight is worth going outside for. Pick a spot on the globe and the sky chart, the passes and the seeing forecast all follow you there.
 
+**Live site: [svpg10.github.io/Project--zenith](https://svpg10.github.io/Project--zenith/)**
+
 > **Only the ISS position is live.** The other satellites move along modelled orbits, and the ISS itself is propagated from fixed orbital elements that drift over time. Use Zenith to learn the sky, not to point a telescope at a satellite.
 
 ## Contents
@@ -66,6 +68,10 @@ Settings in `.env` (all optional):
 | `OPENWEATHER_API_KEY` | OpenWeatherMap; without it Zenith uses the free Open-Meteo API |
 | `GEMINI_API_KEY` | AI observation notes; the app works without it |
 | `PORT` | Server port, default 3000 |
+
+### Deploying
+
+Every push to `main` builds the site and publishes it to GitHub Pages through `.github/workflows/deploy.yml`. Pages has no server, so that build calls Open-Meteo and Wikipedia straight from the browser and works out positions in the page. To run the full version with the API routes, use `npm run build` and `npm start` on any Node host.
 
 ## How the sky stays accurate
 
