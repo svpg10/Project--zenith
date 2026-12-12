@@ -266,14 +266,15 @@ export default function ObjectPanel({
   };
 
   return (
+    <div className="@container">
     <div 
-      className="bg-slate-950/50 border border-slate-800/80 rounded-xl shadow-2xl relative overflow-hidden flex flex-col md:flex-row h-[380px] w-full" 
+      className="bg-slate-950/50 border border-slate-800/80 rounded-xl shadow-2xl relative overflow-hidden flex flex-col @3xl:flex-row @3xl:h-[380px] w-full" 
       id="object-list-telemetry-panel"
     >
       {/* 1. Main Directory Listing Panel */}
       <div 
-        className={`flex-1 p-5 flex flex-col justify-between transition-colors duration-300 ${
- selectedObject ? 'md:pr-[370px]' : ''
+        className={`h-[380px] shrink-0 @3xl:h-auto @3xl:shrink @3xl:flex-1 p-5 flex flex-col justify-between transition-colors duration-300 ${
+ selectedObject ? '@3xl:pr-[370px]' : ''
  }`}
         id="catalog-list-split-panel"
       >
@@ -293,7 +294,7 @@ export default function ObjectPanel({
 
           <div className="flex flex-col @2xl:flex-row @2xl:items-center gap-2 mb-3">
           {/* Filters Tabs inside Panel */}
-          <div className="grid grid-cols-4 gap-1 @2xl:flex-1 bg-slate-900/40 p-1 rounded-xl border border-slate-900">
+          <div className="grid grid-cols-2 @md:grid-cols-4 gap-1 @2xl:flex-1 bg-slate-900/40 p-1 rounded-xl border border-slate-900">
             <button
               onClick={() => setActiveFilter('all')}
               className={`py-1.5 px-1 rounded-lg tabular-nums text-xs text-center font-semibold transition-colors cursor-pointer ${
@@ -325,7 +326,7 @@ export default function ObjectPanel({
  }`}
               id="tab-constellations-nodes"
             >
-              Constell
+              Constellations
             </button>
             <button
               onClick={() => setActiveFilter('satellites')}
@@ -451,7 +452,7 @@ export default function ObjectPanel({
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: '100%', opacity: 0.8 }}
             transition={{ type: 'spring', damping: 28, stiffness: 220 }}
-            className="absolute right-0 top-0 h-full w-full md:w-[360px] bg-slate-950/98 border-t md:border-t-0 md:border-l border-slate-800/80 z-20 p-5 flex flex-col justify-between overflow-y-auto"
+            className="relative @3xl:absolute right-0 top-0 @3xl:h-full w-full @3xl:w-[360px] bg-slate-950 border-t @3xl:border-t-0 @3xl:border-l border-slate-800/80 z-20 p-5 flex flex-col justify-between overflow-y-auto"
             id="sliding-telemetry-side-panel"
           >
             <div>
@@ -729,6 +730,7 @@ export default function ObjectPanel({
           </motion.div>
         )}
       </AnimatePresence>
+    </div>
     </div>
   );
 }

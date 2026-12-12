@@ -553,7 +553,7 @@ export default function ObjectCard({ object, observer, onGenerateLog, savedLogs,
               <div className="grid grid-cols-3 gap-1.5 text-xs">
                 {spec.composition.map((comp, idx) => (
                   <div key={idx} className="bg-slate-950/45 p-1.5 rounded border border-slate-900/60 text-center flex flex-col justify-between">
-                    <span className="text-slate-500 block leading-tight truncate text-xs">{comp.label}</span>
+                    <span className="text-slate-500 block leading-tight break-words text-xs">{comp.label}</span>
                     <strong className="text-slate-200 mt-1 block font-semibold text-sm">{comp.val}</strong>
                   </div>
                 ))}
