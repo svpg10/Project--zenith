@@ -254,8 +254,10 @@ export default function App() {
     // High performance mode: if time is running, compute positions locally
     // in 20fps instead of saturating the network with repetitive back-to-back requests.
     if (timeMultiplier !== 0) {
-      executeLocalBackupTelemetry(activeTime);
-      return;
+      // one recompute per frame: calling it synchronously here set 4 states after every slider step,
+      // and fast key repeats stacked those nested sync commits past React's update-depth limit
+      const raf = requestAnimationFrame(() => executeLocalBackupTelemetry(activeTime));
+      return () => cancelAnimationFrame(raf);
     }
 
     const fetchTelemetry = async () => {
@@ -516,7 +518,8 @@ export default function App() {
       <div className="relative">
         {/* One stage: the live Earth fills the screen, everything that changes it sits on it */}
         <section className="relative h-[680px] md:h-[88svh] md:min-h-[640px] md:max-h-[940px] overflow-hidden bg-[#03070f]" aria-label="3D globe">
-          <div className="absolute inset-0 lg:right-[420px] xl:right-[460px]">
+          {/* starts below the header so the logo and status line never sit on the globe or its orbit ring */}
+          <div className="absolute inset-x-0 top-28 bottom-0 lg:right-[420px] xl:right-[460px]">
           <Globe3D
             time={activeTime}
             observer={{ lat: observer.latitude, lng: observer.longitude }}
