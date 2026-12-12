@@ -237,8 +237,8 @@ export default function Globe3D({ time, observer, sats, selectedId, onSelectSat,
       renderer.domElement.style.height = '100%';
       camera.aspect = w / Math.max(h, 1);
       camera.updateProjectionMatrix();
-      // portrait screens: back off so the whole Earth fits the width
-      camera.position.setLength(camera.aspect < 1 ? Math.min(7, 3.4 / camera.aspect * 0.75) : 3.4);
+      // portrait canvases: back off so the whole Earth fits the width (never closer than the 3.4 default)
+      camera.position.setLength(camera.aspect < 1 ? Math.min(7, Math.max(3.4, 3.4 * 0.95 / camera.aspect)) : 3.4);
       trackMats.forEach((m) => m.resolution.set(w, h));
     };
     const ro = new ResizeObserver(resize);

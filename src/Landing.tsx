@@ -17,7 +17,6 @@ const FEATURES = [
   { title: 'An answer about tonight', body: 'Cloud cover, temperature and humidity from a live weather feed, turned into a plain score for how good tonight is for looking up.' },
   { title: 'Time travel, twelve hours each way', body: 'Drag the sky back or ahead to find out when Jupiter clears the horizon or when the Sun goes down.' },
   { title: 'Notes on anything you pick', body: 'A short write-up from Wikipedia for every object, or a logbook-style note from Gemini when the server has a key.' },
-  { title: 'A game for learning constellations', body: 'The sky challenge names one, you find it on the chart and collect the points.' },
 ];
 
 export default function Landing() {
@@ -52,8 +51,8 @@ export default function Landing() {
   return (
     <div className="min-h-screen bg-night text-chalk overflow-x-hidden">
       <section className="relative min-h-[100svh] flex flex-col">
-        {/* The live Earth fills the right side and runs off the edge */}
-        <div className="absolute inset-x-0 bottom-0 top-[48%] lg:top-0 lg:left-[30%] lg:-right-[12%]" aria-label="Live 3D Earth with the ISS orbit. Drag to spin it." role="img">
+        {/* Mobile: the Earth sits below the buttons. lg: it fills the right column and runs off the edge, clear of the text */}
+        <div className="relative order-3 h-[360px] lg:order-none lg:h-auto lg:absolute lg:inset-y-0 lg:left-[48%] lg:right-0" aria-label="Live 3D Earth with the ISS orbit. Drag to spin it." role="img">
           <Suspense fallback={null}>
             <Globe3D
               sunlight={false} time={now} observer={place} sats={sats} selectedId="iss" autoRotate />
@@ -72,7 +71,7 @@ export default function Landing() {
 
         <div className="relative z-10 flex-1 flex items-start lg:items-center px-5 md:px-10 pointer-events-none">
           <div className="max-w-[1320px] w-full mx-auto">
-            <div className="max-w-[580px] pointer-events-auto pt-6 lg:pt-0">
+            <div className="max-w-[580px] lg:max-w-[min(580px,42vw)] pointer-events-auto pt-6 lg:pt-0">
               <h1 className="font-display font-semibold leading-[0.92] text-[clamp(3.1rem,7.4vw,6.6rem)]" style={{ fontVariationSettings: '"SOFT" 100, "WONK" 1, "opsz" 144' }}>
                 Look up from anywhere on Earth
               </h1>
@@ -91,7 +90,7 @@ export default function Landing() {
           </div>
         </div>
 
-        <p className="relative z-10 px-5 md:px-10 pb-6 text-sm text-haze pointer-events-none">
+        <p className="relative z-10 order-last px-5 md:px-10 pb-6 text-sm text-haze pointer-events-none">
           <span className="max-w-[1320px] mx-auto block lg:text-right">
             Live at {utc(new Date(now))}. The space station and the stars are where they are right now. Drag to spin.
           </span>
