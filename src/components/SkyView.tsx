@@ -270,7 +270,8 @@ export default function SkyView({
     if (alt <= 0) return null; // Below horizon
     
     // Scale radius: 90 deg -> radius 0, 0 deg -> radius
-    const r = radius * (1 - alt / 90);
+    // markers near the horizon stay just inside the ring so they never sit on the ring or the N/E/S/W labels
+    const r = Math.min(radius * (1 - alt / 90), radius - 16);
     // Convert azimuth to radians (measuring clockwise from North/12 o'clock)
     const azRad = (az * Math.PI) / 180;
     
@@ -459,6 +460,49 @@ export default function SkyView({
   
   const totalOverhead = visiblePlanets.length + visibleSatellites.length + (visibleIss ? 1 : 0);
 
+  // Label layout: higher-priority labels claim space first; a later label that would overlap one is skipped
+  const placedBoxes: { x0: number; y0: number; x1: number; y1: number }[] = [];
+  type Anchor = 'middle' | 'start' | 'end';
+  const claimLabel = (x: number, baseline: number, text: string, size: number, anchor: Anchor = 'middle', force = false) => {
+    const w = text.length * size * 0.6;
+    const x0 = anchor === 'middle' ? x - w / 2 : anchor === 'end' ? x - w : x;
+    const box = { x0, y0: baseline - size * 0.8, x1: x0 + w, y1: baseline + size * 0.2 };
+    if (!force && placedBoxes.some(b => box.x0 < b.x1 && box.x1 > b.x0 && box.y0 < b.y1 && box.y1 > b.y0)) return false;
+    placedBoxes.push(box);
+    return true;
+  };
+  const shownLabels = new Set<string>();
+  // label offset from its marker; near the horizon it points toward the centre so it never reaches the ring or N/E/S/W
+  const labelAt = new Map<string, { dx: number; dy: number; anchor: Anchor }>();
+  const placeObjLabel = (id: string, p: { x: number; y: number }, text: string, size: number, off: number, dyDefault: number, force: boolean) => {
+    let l: { dx: number; dy: number; anchor: Anchor } = { dx: 0, dy: dyDefault, anchor: 'middle' };
+    if (Math.hypot(p.x, p.y) > radius * 0.75) {
+      l = Math.abs(p.x) >= Math.abs(p.y)
+        ? { dx: p.x > 0 ? -off : off, dy: size * 0.35, anchor: p.x > 0 ? 'end' : 'start' }
+        : { dx: 0, dy: p.y < 0 ? off + size * 0.35 : -off, anchor: 'middle' };
+    }
+    // second choice when the first spot is taken: the other side vertically (or one line up for side labels)
+    const alt = { ...l, dy: l.anchor !== 'middle' ? l.dy - size - 2 : l.dy > 0 ? -off + 2 : off + size * 0.35 };
+    for (const c of [l, alt]) {
+      if (claimLabel(p.x + c.dx, p.y + c.dy, text, size, c.anchor)) { shownLabels.add(id); labelAt.set(id, c); return; }
+    }
+    if (force && claimLabel(p.x + l.dx, p.y + l.dy, text, size, l.anchor, true)) { shownLabels.add(id); labelAt.set(id, l); }
+  };
+  const domePt = (o: CelestialObject) => getDomeCoords(o.localCoordinates?.altitude || 0, o.localCoordinates?.azimuth || 0);
+  if (showSatellites && visibleIss) { const p = domePt(visibleIss); if (p) placeObjLabel('iss', p, 'ISS', 12, 14, 13, true); }
+  // the selected planet always keeps its label; others are offset or dropped when they would overlap
+  if (showPlanets) [...visiblePlanets].sort((a, b) => Number(b.id === selectedObjectId) - Number(a.id === selectedObjectId))
+    .forEach(pl => { const p = domePt(pl); if (p) placeObjLabel(pl.id, p, pl.name, 12, 12, 14, pl.id === selectedObjectId); });
+  if (showSatellites) visibleSatellites.forEach(s => { const p = domePt(s); if (p) placeObjLabel(s.id, p, s.name.split(' ')[0], 9, 9, -7, false); });
+  if (showStars) Array.from(starsMap.values())
+    .filter(st => st.magnitude <= 1.8 && !(isAnyConstSelected && st.constellationId !== selectedObjectId))
+    .sort((a, b) => a.magnitude - b.magnitude)
+    .forEach(st => {
+      const r = Math.max(0.8, Math.min(3.5, 3.2 - 0.5 * st.magnitude));
+      if (claimLabel(st.x, st.y + r + 9, st.name, 9)) shownLabels.add(st.id);
+    });
+  const altitudeLabels = [15, 30, 45, 60, 75].filter(a => claimLabel(5, -radius * (1 - a / 90) + 3, `${a}°`, 12, 'start'));
+
   // High-fidelity azimuth tick marks (every 10 degrees)
   const tickMarks = [];
   const centerX = 0;
@@ -477,7 +521,7 @@ export default function SkyView({
   // Faint outer degrees labels next to extreme ticks
   const degreeLabels = [30, 60, 120, 150, 210, 240, 300, 330].map(deg => {
     const rad = (deg * Math.PI) / 180;
-    const dist = radius + 9;
+    const dist = radius + 22; // clear of the horizon ring stroke, level with N/E/S/W
     const x = centerX + dist * Math.sin(rad);
     const y = centerY - dist * Math.cos(rad);
     return { x, y, deg };
@@ -546,7 +590,7 @@ export default function SkyView({
       )}
 
       <div 
-         className="relative flex-1 flex items-center justify-center min-h-[300px] sm:min-h-[400px] lg:min-h-[460px] select-none py-2"
+         className="relative flex-1 flex flex-col items-center justify-center gap-2 min-h-[300px] sm:min-h-[400px] lg:min-h-[460px] select-none py-2"
          id="sky-dome-display-frame"
       >
         <svg
@@ -646,11 +690,9 @@ export default function SkyView({
 
           {/* Elevation Labels along the vertical line */}
           <g className="tabular-nums text-xs font-semibold fill-slate-600 select-none">
-            <text x="5" y={-radius * 0.833 + 3}>15°</text>
-            <text x="5" y={-radius * 0.667 + 3} className="fill-emerald-600/80">30°</text>
-            <text x="5" y={-radius * 0.5 + 3}>45°</text>
-            <text x="5" y={-radius * 0.333 + 3} className="fill-emerald-600/80">60°</text>
-            <text x="5" y={-radius * 0.167 + 3}>75°</text>
+            {altitudeLabels.map(a => (
+              <text key={a} x="5" y={-radius * (1 - a / 90) + 3} className={a % 30 === 0 ? 'fill-emerald-600/80' : undefined}>{a}°</text>
+            ))}
           </g>
 
           {/* Cardinal direction axis spokes */}
@@ -839,13 +881,13 @@ export default function SkyView({
                     className="transition-colors duration-300 cursor-help"
                   />
                   {/* Optional tiny key star label */}
-                  {!isDimmed && star.magnitude <= 1.8 && radius > 115 && (
+                  {shownLabels.has(star.id) && (
                     <text
                       x={star.x}
-                      y={star.y + starRadius + 7}
+                      y={star.y + starRadius + 9}
                       fill="#94a3b8"
                       textAnchor="middle"
-                      className="tabular-nums text-[6px] tracking-tighter opacity-70 pointer-events-none"
+                      className="tabular-nums text-[9px] opacity-80 pointer-events-none"
                     >
                       {star.name}
                     </text>
@@ -898,11 +940,12 @@ export default function SkyView({
                   <circle r={planet.size * 0.75} fill={planet.color} stroke="#060b14" strokeWidth="1.2" className="pointer-events-none" />
 
                   {/* label tag text display */}
-                  {radius > 115 && (
+                  {labelAt.has(planet.id) && (
                     <text
-                      y="14"
+                      x={labelAt.get(planet.id)!.dx}
+                      y={labelAt.get(planet.id)!.dy}
                       fill={(isSelected || isHovered) ? "#ffffff" : "#94a3b8"}
-                      textAnchor="middle"
+                      textAnchor={labelAt.get(planet.id)!.anchor}
                       className="tabular-nums text-xs font-semibold pointer-events-none transition-colors"
                     >
                       {planet.name}
@@ -961,12 +1004,13 @@ export default function SkyView({
                   <line x1="0" y1="-3.5" x2="0" y2="3.5" stroke={sat.color} strokeWidth="0.8" className="pointer-events-none" />
 
                   {/* label display */}
-                  {radius > 115 && (
+                  {labelAt.has(sat.id) && (
                     <text
-                      y="-7"
+                      x={labelAt.get(sat.id)!.dx}
+                      y={labelAt.get(sat.id)!.dy}
                       fill={(isSelected || isHovered) ? "#ffffff" : "#64748b"}
-                      textAnchor="middle"
-                      className="tabular-nums text-[7px] font-medium pointer-events-none transition-colors"
+                      textAnchor={labelAt.get(sat.id)!.anchor}
+                      className="tabular-nums text-[9px] font-medium pointer-events-none transition-colors"
                     >
                       {sat.name.split(" ")[0]}
                     </text>
@@ -1015,11 +1059,12 @@ export default function SkyView({
                   <rect x="-1" y="-4" width="2" height="8" fill="#ef4444" rx="0.5" className="pointer-events-none" />
                   <circle r="1.5" fill="#ffffff" className="pointer-events-none" />
 
-                  {radius > 115 && (
+                  {labelAt.has('iss') && (
                     <text
-                      y="13"
+                      x={labelAt.get('iss')!.dx}
+                      y={labelAt.get('iss')!.dy}
                       fill="#f87171"
-                      textAnchor="middle"
+                      textAnchor={labelAt.get('iss')!.anchor}
                       className="tabular-nums text-xs font-semibold pointer-events-none"
                     >
                       ISS
@@ -1035,14 +1080,14 @@ export default function SkyView({
         </svg>
 
         {/* Small floating HUD helper top-left */}
-        <div className="absolute top-2 left-2 text-xs tabular-nums text-slate-400 bg-slate-950/80 px-2.5 py-1 rounded border border-slate-800/50 flex items-center gap-1.5 pointer-events-none ">
+        <div className="self-start text-xs tabular-nums text-slate-400 bg-slate-950/80 px-2.5 py-1 rounded border border-slate-800/50 flex items-center gap-1.5 pointer-events-none ">
           <Eye className="w-3 h-3 text-emerald-400 " />
           <span>Centre is straight up, the edge is the horizon</span>
         </div>
       </div>
 
       {/* Bortle Scale Light Pollution Selector & Deep-Space Toggle */}
-      <div className="bg-slate-900/40 border border-slate-800/60 rounded-lg p-2.5 mb-3 flex flex-col gap-2.5" id="bortle-darkness-controls" style={{ marginTop: 12 }}>
+      <div className="@container bg-slate-900/40 border border-slate-800/60 rounded-lg p-2.5 mb-3 flex flex-col gap-2.5" id="bortle-darkness-controls" style={{ marginTop: 12 }}>
         <div className="flex items-center justify-between">
           <span className="text-xs tabular-nums text-slate-400 font-semibold flex items-center gap-1">
             <Radio className="w-3.5 h-3.5 text-indigo-400 " />
@@ -1088,11 +1133,11 @@ export default function SkyView({
             <Orbit className="w-3.5 h-3.5 text-indigo-400" />
             Show on the chart
           </span>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+          <div className="grid grid-cols-1 @xs:grid-cols-2 @2xl:grid-cols-4 gap-1.5">
             <button
               type="button"
               onClick={() => setShowStars(!showStars)}
-              className={`py-1 px-2 rounded text-xs tabular-nums font-semibold transition-colors cursor-pointer border flex items-center justify-between ${
+              className={`py-1 px-2 rounded text-xs tabular-nums font-semibold whitespace-nowrap transition-colors cursor-pointer border flex items-center justify-between gap-2 ${
  showStars 
  ? 'bg-slate-800/80 text-emerald-400 border-emerald-500/20' 
  : 'bg-slate-950 text-slate-600 border-slate-900'
@@ -1104,19 +1149,19 @@ export default function SkyView({
             <button
               type="button"
               onClick={() => setShowConstellations(!showConstellations)}
-              className={`py-1 px-2 rounded text-xs tabular-nums font-semibold transition-colors cursor-pointer border flex items-center justify-between ${
+              className={`py-1 px-2 rounded text-xs tabular-nums font-semibold whitespace-nowrap transition-colors cursor-pointer border flex items-center justify-between gap-2 ${
  showConstellations 
  ? 'bg-slate-800/80 text-cyan-400 border-cyan-500/20' 
  : 'bg-slate-950 text-slate-600 border-slate-900'
  }`}
             >
-              <span>🌌 Constell</span>
+              <span>🌌 Constellations</span>
               <span>{showConstellations ? 'On' : 'Off'}</span>
             </button>
             <button
               type="button"
               onClick={() => setShowPlanets(!showPlanets)}
-              className={`py-1 px-2 rounded text-xs tabular-nums font-semibold transition-colors cursor-pointer border flex items-center justify-between ${
+              className={`py-1 px-2 rounded text-xs tabular-nums font-semibold whitespace-nowrap transition-colors cursor-pointer border flex items-center justify-between gap-2 ${
  showPlanets 
  ? 'bg-slate-800/80 text-indigo-300 border-indigo-500/20' 
  : 'bg-slate-950 text-slate-600 border-slate-900'
@@ -1128,7 +1173,7 @@ export default function SkyView({
             <button
               type="button"
               onClick={() => setShowSatellites(!showSatellites)}
-              className={`py-1 px-2 rounded text-xs tabular-nums font-semibold transition-colors cursor-pointer border flex items-center justify-between ${
+              className={`py-1 px-2 rounded text-xs tabular-nums font-semibold whitespace-nowrap transition-colors cursor-pointer border flex items-center justify-between gap-2 ${
  showSatellites 
  ? 'bg-slate-800/80 text-emerald-400 border-emerald-500/20 ' 
  : 'bg-slate-950 text-slate-600 border-slate-900'
@@ -1147,11 +1192,11 @@ export default function SkyView({
             <Radio className="w-3.5 h-3.5 text-emerald-400" />
             Effects
           </span>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+          <div className="grid grid-cols-1 @xs:grid-cols-2 @lg:grid-cols-3 gap-1.5">
             <button
               type="button"
               onClick={() => setShowDeepSpaceMap(!showDeepSpaceMap)}
-              className={`col-span-2 sm:col-span-1 py-1.5 px-2 rounded text-xs tabular-nums font-semibold transition-colors cursor-pointer border flex items-center justify-between gap-1 ${
+              className={`@xs:col-span-2 @lg:col-span-1 py-1.5 px-2 rounded text-xs tabular-nums font-semibold whitespace-nowrap transition-colors cursor-pointer border flex items-center justify-between gap-2 ${
  showDeepSpaceMap 
  ? 'bg-indigo-600/20 text-indigo-300 border-indigo-500/50 ' 
  : 'bg-slate-950/50 text-slate-500 border-slate-800 hover:text-slate-300'
@@ -1162,7 +1207,7 @@ export default function SkyView({
               <span>{showDeepSpaceMap ? 'On' : 'Off'}</span>
             </button>
             <div
-              className={`py-1.5 px-2 rounded text-xs tabular-nums font-semibold border flex items-center justify-between bg-indigo-950/20 border-indigo-500/20`}
+              className={`py-1.5 px-2 rounded text-xs tabular-nums font-semibold whitespace-nowrap border flex items-center justify-between gap-2 bg-indigo-950/20 border-indigo-500/20`}
               title="Current Bortle Atmosphere calibration status"
               id="city-glare-display-btn"
             >
@@ -1179,7 +1224,7 @@ export default function SkyView({
                   audioCtx.resume();
                 }
               }}
-              className={`py-1.5 px-2 rounded text-xs tabular-nums font-semibold transition-colors cursor-pointer border flex items-center justify-between ${
+              className={`py-1.5 px-2 rounded text-xs tabular-nums font-semibold whitespace-nowrap transition-colors cursor-pointer border flex items-center justify-between gap-2 ${
  showAudioPings 
  ? 'bg-emerald-950/30 text-emerald-400 border-emerald-500/30 ' 
  : 'bg-slate-950 text-slate-500 border-slate-900 hover:text-slate-300'
@@ -1237,24 +1282,24 @@ export default function SkyView({
       </div>
 
       {/* Planisphere details legend block */}
-      <div className="border-t border-slate-900 pt-3 flex items-center gap-2">
-        <span className="text-xs font-semibold text-slate-500 tabular-nums shrink-0">Legend</span>
-        <div className="flex-1 grid grid-cols-4 gap-1 text-xs tabular-nums text-slate-400">
-          <div className="flex items-center gap-1 bg-slate-900/30 p-1 rounded border border-slate-900 justify-center">
+      <div className="border-t border-slate-900 pt-3 flex items-start gap-2">
+        <span className="text-xs font-semibold text-slate-500 tabular-nums shrink-0 py-1 border border-transparent">Legend</span>
+        <div className="flex-1 flex flex-wrap gap-1 text-xs tabular-nums text-slate-400">
+          <div className="flex items-center gap-1 bg-slate-900/30 py-1 px-2 rounded border border-slate-900">
             <span className="h-1.5 w-1.5 rounded-full bg-white" />
             <span>Stars</span>
           </div>
-          <div className="flex items-center gap-1 bg-slate-900/30 p-1 rounded border border-slate-900 justify-center">
+          <div className="flex items-center gap-1 bg-slate-900/30 py-1 px-2 rounded border border-slate-900">
             <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
-            <span>Constell</span>
+            <span>Constellations</span>
           </div>
-          <div className="flex items-center gap-1 bg-slate-900/30 p-1 rounded border border-slate-900 justify-center">
+          <div className="flex items-center gap-1 bg-slate-900/30 py-1 px-2 rounded border border-slate-900">
             <span className="h-1.5 w-1.5 rounded-full bg-indigo-400" />
             <span>Planets</span>
           </div>
-          <div className="flex items-center gap-1 bg-slate-900/30 p-1 rounded border border-slate-900 justify-center">
+          <div className="flex items-center gap-1 bg-slate-900/30 py-1 px-2 rounded border border-slate-900">
             <span className="h-2 text-emerald-400 font-semibold block" style={{ transform: 'translateY(-1px)' }}>+</span>
-            <span>Satell</span>
+            <span>Satellites</span>
           </div>
         </div>
       </div>
