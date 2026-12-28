@@ -1,22 +1,20 @@
+<div align="center">
+
 # Zenith
 
 **A live 3D sky map that shows what is over your head right now, for anyone who looks up and wonders what that light is.**
 
+<p><img src="https://img.shields.io/badge/React-1f2937?style=flat-square" alt="React"> <img src="https://img.shields.io/badge/TypeScript-1f2937?style=flat-square" alt="TypeScript"> <img src="https://img.shields.io/badge/Three.js-1f2937?style=flat-square" alt="Three.js"> <img src="https://img.shields.io/badge/Express-1f2937?style=flat-square" alt="Express"></p>
+
+<p><a href="#why-it-exists">Why it exists</a> · <a href="#what-you-can-do">What you can do</a> · <a href="#quick-start">Quick start</a> · <a href="#status-and-limits">Status and limits</a> · <a href="#contributing">Contributing</a></p>
+
+</div>
+
+<p align="center"><img src="docs/screenshot.png" alt="Zenith home page" width="100%"></p>
+
 Zenith puts the International Space Station, the planets, the bright stars and the constellations on a 3D Earth and a sky chart for the exact spot where you are standing. It works out what is above your horizon at this minute and tells you whether tonight is worth going outside for. Built with React 19, Vite, TypeScript, Tailwind CSS, three.js, astronomy-engine and satellite.js, with a small Express server for the API routes. No database, no accounts, no tracking.
 
 > **Only the ISS position is live.** The other satellites move along modelled orbits, and the ISS is propagated from fixed orbital elements that drift over time. Use Zenith to learn the sky, not to point a telescope at a satellite.
-
-![Zenith home page](docs/screenshot.png)
-
-## Contents
-
-- [Why it exists](#why-it-exists)
-- [What you can do](#what-you-can-do)
-- [Quick start](#quick-start)
-- [How the sky stays accurate](#how-the-sky-stays-accurate)
-- [Project structure](#project-structure)
-- [Status and limits](#status-and-limits)
-- [Contributing](#contributing)
 
 ## Why it exists
 
@@ -63,6 +61,9 @@ All settings are optional. Copy `.env.example` to `.env` to set a Wikipedia cont
 
 ## How the sky stays accurate
 
+<details>
+<summary>Show details</summary>
+
 - Sun, Moon and planet positions, and rise and set times, come from [astronomy-engine](https://github.com/cosinekitty/astronomy).
 - The ISS is propagated with SGP4 through [satellite.js](https://github.com/shashwatak/satellite-js).
 - The day and night line on the globe uses the real subsolar point for the current time.
@@ -70,7 +71,12 @@ All settings are optional. Copy `.env.example` to `.env` to set a Wikipedia cont
 - Object summaries come from the Wikipedia REST API. When Wikipedia has nothing, Zenith shows its own built-in facts.
 - Earth imagery is NASA Blue Marble and Black Marble, with terrain and water maps from the [three-globe](https://github.com/vasturiano/three-globe) examples.
 
+</details>
+
 ## Project structure
+
+<details>
+<summary>Show details</summary>
 
 ```
 server.ts              Express server: API routes, plus Vite in development
@@ -88,6 +94,8 @@ src/
   index.css            Colours, type and motion
 ```
 
+</details>
+
 ## Status and limits
 
 - Satellites other than the ISS follow modelled orbits, not live tracking data.
@@ -104,3 +112,10 @@ Issues and pull requests are welcome. Run `npm run lint` before opening a pull r
 No license has been chosen yet, so all rights are reserved until one is added.
 
 Made by [SVPG](https://github.com/svpg10).
+
+---
+
+<div align="center">
+<p>Built with Naidu Reshmanth for a hackathon.</p>
+<sub>Built by <a href="https://github.com/svpg10">SVPG</a> · <a href="https://svpg.vercel.app">Portfolio</a> · <a href="https://www.linkedin.com/in/svpg-vlsi">LinkedIn</a></sub>
+</div>
